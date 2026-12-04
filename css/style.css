@@ -780,3 +780,70 @@ button, a {
     }
 }
 
+
+/* SENTRA AI V2 — VOICE CONTROLS */
+
+.chat-input-area button {
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#micButton,
+#speakButton,
+#stopSpeakingButton {
+    background: rgba(0, 229, 255, 0.08);
+    color: var(--cyan);
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    border-radius: 10px;
+    padding: 12px 13px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+#micButton:hover,
+#speakButton:hover,
+#stopSpeakingButton:hover {
+    background: rgba(0, 229, 255, 0.18);
+}
+
+#micButton.listening {
+    background: rgba(149, 80, 255, 0.2);
+    border-color: var(--purple);
+    color: #c6a5ff;
+}
+
+#micButton:disabled,
+#sendButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.voice-status {
+    min-height: 18px;
+    padding: 0 14px 5px;
+    color: var(--cyan);
+    text-align: center;
+    font-size: 11px;
+}
+
+@media (max-width: 600px) {
+    .chat-input-area {
+        gap: 6px;
+        padding: 10px 8px;
+    }
+
+    .chat-input-area textarea {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    #micButton,
+    #speakButton,
+    #stopSpeakingButton,
+    #sendButton {
+        padding: 11px 8px;
+        font-size: 11px;
+    }
+}
+
