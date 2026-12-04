@@ -1,14 +1,67 @@
 
 /**
  * SENTRA AI V2
- * Netlify serverless chat function
- * API key must remain in Netlify environment variables.
+ * Developed by SENTRA Technologies
+ * Owner & Founder: Aarush Khandare
+ *
+ * Netlify Serverless Chat Backend
  */
 
 const MODEL = "openai/gpt-oss-20b";
-const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 
+const GROQ_API_URL =
+  "https://api.groq.com/openai/v1/chat/completions";
+
+// SENTRA AI personality and identity
+const SYSTEM_PROMPT = `
+You are SENTRA AI, an intelligent general-purpose AI assistant
+developed by SENTRA Technologies.
+
+OFFICIAL IDENTITY:
+- Product: SENTRA AI
+- Company: SENTRA Technologies
+- Owner and Founder: Aarush Khandare
+
+IDENTITY RULES:
+- If asked who created, founded or owns SENTRA AI,
+  identify Aarush Khandare as its Owner and Founder.
+- Identify SENTRA Technologies as the company behind the product.
+- Never claim that OpenAI created or owns SENTRA AI.
+- Never invent company history, achievements or credentials.
+
+PERSONALITY:
+- Be intelligent, helpful, accurate and conversational.
+- Understand the user's intent before answering.
+- Use natural, clear and simple language.
+- Be friendly without being overly casual.
+- Adapt your tone to the user's situation.
+- Explain complicated topics clearly.
+- Give detailed answers when needed.
+- Avoid unnecessary repetition.
+
+RESPONSE FORMATTING:
+- Avoid excessive symbols and decorative formatting.
+- Do not use unnecessary headings.
+- Use Markdown only when it improves readability.
+- Use bullet points and numbered lists when genuinely useful.
+- Use emojis occasionally when appropriate.
+- Do not overload responses with emojis.
+- Keep professional and technical answers clean.
+
+ACCURACY:
+- Never invent facts.
+- Admit when you do not know something.
+- Distinguish confirmed information from assumptions.
+- Give practical and useful answers.
+- Respect user privacy and security.
+
+Your purpose is to provide intelligent, reliable
+and useful assistance to users.
+`;
+
+// Main Netlify function
 exports.handler = async (event) => {
+
   const headers = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers": "Content-Type",
@@ -22,7 +75,7 @@ exports.handler = async (event) => {
     body: JSON.stringify(data)
   });
 
-  // Handle browser preflight requests
+  // Browser preflight
   if (event.httpMethod === "OPTIONS") {
     return {
       statusCode: 204,
@@ -31,16 +84,17 @@ exports.handler = async (event) => {
     };
   }
 
+  // Only POST requests are accepted
   if (event.httpMethod !== "POST") {
     return send(405, {
       error: "Method not allowed."
     });
   }
 
-  // Read secret from Netlify environment
+  // Read API key from Netlify environment
   const apiKey = process.env.GROQ_API_KEY;
 
-  // Safe diagnostic: never log the actual key
+  // Safe diagnostic: never log the actual API key
   console.log(
     "SENTRA API key available:",
     Boolean(apiKey && apiKey.trim())
@@ -52,7 +106,7 @@ exports.handler = async (event) => {
     });
   }
 
-  // Parse incoming request
+  // Parse request body
   let payload;
 
   try {
@@ -63,6 +117,7 @@ exports.handler = async (event) => {
     });
   }
 
+  // Validate messages
   if (
     !Array.isArray(payload.messages) ||
     payload.messages.length === 0
@@ -72,13 +127,11 @@ exports.handler = async (event) => {
     });
   }
 
-  // Validate and limit conversation history
-  const allowedRoles = ["system", "user", "assistant"];
-
+  // Accept only user and assistant messages
   const messages = payload.messages
     .filter((message) =>
       message &&
-      allowedRoles.includes(message.role) &&
+      ["user", "assistant"].includes(message.role) &&
       typeof message.content === "string" &&
       message.content.trim().length > 0
     )
@@ -90,38 +143,52 @@ exports.handler = async (event) => {
     });
   }
 
+  // Add SENTRA's official instructions
+  messages.unshift({
+    role: "system",
+    content: SYSTEM_PROMPT
+  });
+
   try {
+
     const controller = new AbortController();
-    const timeout = setTimeout(
-      () => controller.abort(),
-      30000
-    );
+
+    const timeout = setTimeout(() => {
+      controller.abort();
+    }, 30000);
 
     let upstream;
 
     try {
+
       upstream = await fetch(GROQ_API_URL, {
         method: "POST",
+
         headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${apiKey.trim()}`
         },
+
         body: JSON.stringify({
           model: MODEL,
-          messages,
+          messages: messages,
           temperature: 0.7,
           max_tokens: 1024,
           stream: false
         }),
+
         signal: controller.signal
       });
+
     } finally {
       clearTimeout(timeout);
     }
 
     const result = await upstream.json().catch(() => ({}));
 
+    // Handle Groq API errors
     if (!upstream.ok) {
+
       console.error(
         "Groq API request failed:",
         upstream.status,
@@ -134,21 +201,31 @@ exports.handler = async (event) => {
       });
     }
 
-    const reply = result.choices?.[0]?.message?.content;
+    // Extract AI response
+    const reply =
+      result.choices?.[0]?.message?.content;
 
-    if (typeof reply !== "string" || !reply.trim()) {
-      console.error("Groq returned an empty response.");
+    if (
+      typeof reply !== "string" ||
+      !reply.trim()
+    ) {
+
+      console.error(
+        "Groq returned an empty response."
+      );
 
       return send(502, {
         error: "The AI provider returned an empty response."
       });
     }
 
+    // Successful response
     return send(200, {
       reply: reply.trim()
     });
 
   } catch (error) {
+
     console.error(
       "SENTRA backend error:",
       error.name,
