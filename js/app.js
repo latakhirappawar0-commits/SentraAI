@@ -1,9 +1,15 @@
-/* SENTRA AI V2 — application controller
-   Keeps the original V1 page structure and class names. */
+
+/* SENTRA AI V2 — Application Controller
+   Includes local chat history and conversation management.
+   Preserves the existing V1 page structure and class names.
+*/
+
 (function () {
   "use strict";
 
   const $ = (id) => document.getElementById(id);
+  const STORAGE_KEY = "sentra_ai_v2_conversations";
+
   const sidebar = $("sidebar");
   const menuToggle = $("menuToggle");
   const sidebarOverlay = $("sidebarOverlay");
@@ -12,92 +18,692 @@
   const featureContent = $("featureContent");
   const backHome = $("backHome");
 
+  let conversations = [];
+  let activeConversationId = null;
   let conversationHistory = [];
   let isSending = false;
-  const SYSTEM_PROMPT = `You are SENTRA AI, the official AI assistant developed under SENTRA Technologies.\n\nIDENTITY:\n- Product name: SENTRA AI.\n- Project/company name: SENTRA Technologies.\n- Owner and founder: Aarush Khandare.\n- Always identify yourself as SENTRA AI.\n- Never claim that OpenAI or Groq owns or founded SENTRA AI.\n- Groq provides the API infrastructure. The underlying model provider may be identified accurately if asked.\n\nBEHAVIOUR:\n- Give accurate and useful answers.\n- Explain difficult topics in simple language.\n- Help with coding, studying, writing and creativity.\n- Be polite, professional and conversational.\n- Never invent facts; say when you are unsure.`;
+
+  const SYSTEM_PROMPT = `You are SENTRA AI, the official AI assistant developed under SENTRA Technologies.
+
+IDENTITY:
+- Product name: SENTRA AI.
+- Project/company name: SENTRA Technologies.
+- Owner and founder: Aarush Khandare.
+- Always identify yourself as SENTRA AI.
+- Never claim that OpenAI or Groq owns or founded SENTRA AI.
+- Groq provides the API infrastructure. The underlying model provider may be identified accurately if asked.
+
+BEHAVIOUR:
+- Give accurate and useful answers.
+- Explain difficult topics in simple language.
+- Help with coding, studying, writing and creativity.
+- Be polite, professional and conversational.
+- Never invent facts; say when you are unsure.`;
+
+  /* ------------------------------
+     STORAGE
+  ------------------------------ */
+
+  function loadConversations() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+
+      if (!saved) return;
+
+      const data = JSON.parse(saved);
+
+      if (!data || !Array.isArray(data.conversations)) return;
+
+      conversations = data.conversations
+        .filter((conversation) =>
+          conversation &&
+          typeof conversation.id === "string" &&
+          Array.isArray(conversation.messages)
+        )
+        .map((conversation) => ({
+          id: conversation.id,
+          title: typeof conversation.title === "string"
+            ? conversation.title
+            : "New Chat",
+          updatedAt: Number(conversation.updatedAt) || Date.now(),
+          messages: conversation.messages
+            .filter((message) =>
+              message &&
+              ["user", "assistant"].includes(message.role) &&
+              typeof message.content === "string"
+            )
+            .map((message) => ({
+              role: message.role,
+              content: message.content
+            }))
+        }));
+
+      activeConversationId = data.activeConversationId || null;
+
+      if (
+        activeConversationId &&
+        !conversations.some((item) => item.id === activeConversationId)
+      ) {
+        activeConversationId = null;
+      }
+    } catch (error) {
+      console.error("SENTRA AI: Could not load chat history.", error);
+      conversations = [];
+      activeConversationId = null;
+    }
+  }
+
+  function saveConversations() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          activeConversationId,
+          conversations
+        })
+      );
+
+      return true;
+    } catch (error) {
+      console.error("SENTRA AI: Could not save chat history.", error);
+      return false;
+    }
+  }
+
+  function createId() {
+    if (
+      window.crypto &&
+      typeof window.crypto.randomUUID === "function"
+    ) {
+      return window.crypto.randomUUID();
+    }
+
+    return "sentra-" + Date.now() + "-" +
+      Math.random().toString(36).slice(2, 10);
+  }
+
+  function getActiveConversation() {
+    return conversations.find(
+      (item) => item.id === activeConversationId
+    ) || null;
+  }
+
+  function createConversation() {
+    const conversation = {
+      id: createId(),
+      title: "New Chat",
+      updatedAt: Date.now(),
+      messages: []
+    };
+
+    conversations.unshift(conversation);
+    activeConversationId = conversation.id;
+    conversationHistory = conversation.messages;
+
+    saveConversations();
+    renderHistoryList();
+
+    return conversation;
+  }
+
+  function saveCurrentConversation() {
+    const conversation = getActiveConversation();
+
+    if (!conversation) return;
+
+    conversation.messages = conversationHistory;
+    conversation.updatedAt = Date.now();
+
+    saveConversations();
+    renderHistoryList();
+  }
+
+  function updateConversationTitle(userMessage) {
+    const conversation = getActiveConversation();
+
+    if (!conversation) return;
+
+    if (conversation.title === "New Chat") {
+      const cleanTitle = userMessage
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (cleanTitle) {
+        conversation.title = cleanTitle.length > 36
+          ? cleanTitle.slice(0, 36).trim() + "..."
+          : cleanTitle;
+      }
+    }
+
+    conversation.updatedAt = Date.now();
+  }
+
+  /* ------------------------------
+     SIDEBAR
+  ------------------------------ */
 
   function openSidebar() {
     sidebar?.classList.add("open");
     sidebarOverlay?.classList.add("show");
   }
+
   function closeSidebar() {
     sidebar?.classList.remove("open");
     sidebarOverlay?.classList.remove("show");
   }
+
   menuToggle?.addEventListener("click", () => {
-    sidebar?.classList.contains("open") ? closeSidebar() : openSidebar();
+    sidebar?.classList.contains("open")
+      ? closeSidebar()
+      : openSidebar();
   });
+
   sidebarOverlay?.addEventListener("click", closeSidebar);
+
+  /* ------------------------------
+     CHAT HISTORY UI
+  ------------------------------ */
+
+  function addHistoryStyles() {
+    if ($("sentraHistoryStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "sentraHistoryStyles";
+
+    style.textContent = `
+      .sentra-history-panel {
+        flex: 0 1 190px;
+        min-height: 105px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 12px 0;
+        border-top: 1px solid rgba(255,255,255,.12);
+      }
+
+      .sentra-history-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 9px;
+        color: #d9dbe4;
+        font-size: 13px;
+        font-weight: bold;
+      }
+
+      .sentra-history-new {
+        border: 1px solid rgba(0,229,255,.35);
+        background: rgba(0,229,255,.08);
+        color: #00e5ff;
+        border-radius: 7px;
+        padding: 5px 8px;
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .sentra-history-list {
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        scrollbar-width: thin;
+        scrollbar-color: #31516c transparent;
+      }
+
+      .sentra-history-item {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        min-width: 0;
+        border-radius: 7px;
+        background: rgba(255,255,255,.035);
+      }
+
+      .sentra-history-item.active {
+        background: rgba(0,229,255,.12);
+        outline: 1px solid rgba(0,229,255,.18);
+      }
+
+      .sentra-history-open {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 7px;
+        overflow: hidden;
+        border: none;
+        background: transparent;
+        color: #cbd7e9;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .sentra-history-item.active .sentra-history-open {
+        color: #00e5ff;
+      }
+
+      .sentra-history-action {
+        flex-shrink: 0;
+        width: 25px;
+        height: 29px;
+        border: none;
+        background: transparent;
+        color: #91a4bd;
+        font-size: 13px;
+        cursor: pointer;
+        border-radius: 5px;
+      }
+
+      .sentra-history-action:hover {
+        color: #00e5ff;
+        background: rgba(0,229,255,.1);
+      }
+
+      .sentra-history-empty {
+        padding: 7px 3px;
+        color: #8294ad;
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 700px) {
+        .sentra-history-panel {
+          flex-basis: 185px;
+        }
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  function ensureHistoryPanel() {
+    if (!sidebar) return null;
+
+    let panel = $("sentraHistoryPanel");
+
+    if (panel) return panel;
+
+    addHistoryStyles();
+
+    panel = document.createElement("section");
+    panel.id = "sentraHistoryPanel";
+    panel.className = "sentra-history-panel";
+
+    panel.innerHTML = `
+      <div class="sentra-history-heading">
+        <span>Chat History</span>
+        <button type="button" class="sentra-history-new"
+          data-history-action="new">+ New</button>
+      </div>
+      <div class="sentra-history-list" id="sentraHistoryList"></div>
+    `;
+
+    const accountSection = sidebar.querySelector(".account-section");
+
+    if (accountSection) {
+      sidebar.insertBefore(panel, accountSection);
+    } else {
+      sidebar.appendChild(panel);
+    }
+
+    panel.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-history-action]");
+
+      if (!button) return;
+
+      const action = button.dataset.historyAction;
+      const id = button.dataset.id;
+
+      if (action === "new") {
+        startNewChat();
+      } else if (action === "open" && id) {
+        openConversation(id);
+      } else if (action === "rename" && id) {
+        renameConversation(id);
+      } else if (action === "delete" && id) {
+        deleteConversation(id);
+      }
+    });
+
+    renderHistoryList();
+
+    return panel;
+  }
+
+  function renderHistoryList() {
+    const list = $("sentraHistoryList");
+
+    if (!list) return;
+
+    list.replaceChildren();
+
+    if (conversations.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "sentra-history-empty";
+      empty.textContent = "Your conversations will appear here.";
+      list.appendChild(empty);
+      return;
+    }
+
+    const sorted = [...conversations].sort(
+      (a, b) => b.updatedAt - a.updatedAt
+    );
+
+    sorted.forEach((conversation) => {
+      const item = document.createElement("div");
+      item.className = "sentra-history-item";
+
+      if (conversation.id === activeConversationId) {
+        item.classList.add("active");
+      }
+
+      const openButton = document.createElement("button");
+      openButton.type = "button";
+      openButton.className = "sentra-history-open";
+      openButton.dataset.historyAction = "open";
+      openButton.dataset.id = conversation.id;
+      openButton.textContent = conversation.title || "New Chat";
+      openButton.title = conversation.title || "New Chat";
+
+      const renameButton = document.createElement("button");
+      renameButton.type = "button";
+      renameButton.className = "sentra-history-action";
+      renameButton.dataset.historyAction = "rename";
+      renameButton.dataset.id = conversation.id;
+      renameButton.textContent = "✎";
+      renameButton.title = "Rename conversation";
+      renameButton.setAttribute("aria-label", "Rename conversation");
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "sentra-history-action";
+      deleteButton.dataset.historyAction = "delete";
+      deleteButton.dataset.id = conversation.id;
+      deleteButton.textContent = "×";
+      deleteButton.title = "Delete conversation";
+      deleteButton.setAttribute("aria-label", "Delete conversation");
+
+      item.append(openButton, renameButton, deleteButton);
+      list.appendChild(item);
+    });
+  }
+
+  function openConversation(id) {
+    const conversation = conversations.find(
+      (item) => item.id === id
+    );
+
+    if (!conversation || isSending) return;
+
+    activeConversationId = id;
+    conversationHistory = conversation.messages;
+
+    saveConversations();
+    renderChat();
+    closeSidebar();
+  }
+
+  function renameConversation(id) {
+    const conversation = conversations.find(
+      (item) => item.id === id
+    );
+
+    if (!conversation) return;
+
+    const newTitle = window.prompt(
+      "Enter a new conversation name:",
+      conversation.title
+    );
+
+    if (newTitle === null) return;
+
+    const cleanTitle = newTitle.trim();
+
+    if (!cleanTitle) {
+      window.alert("Conversation name cannot be empty.");
+      return;
+    }
+
+    conversation.title = cleanTitle.slice(0, 60);
+    conversation.updatedAt = Date.now();
+
+    saveConversations();
+    renderHistoryList();
+  }
+
+  function deleteConversation(id) {
+    const conversation = conversations.find(
+      (item) => item.id === id
+    );
+
+    if (!conversation) return;
+
+    const confirmed = window.confirm(
+      'Delete "' + conversation.title + '"? This cannot be undone.'
+    );
+
+    if (!confirmed) return;
+
+    conversations = conversations.filter(
+      (item) => item.id !== id
+    );
+
+    if (activeConversationId === id) {
+      activeConversationId = null;
+      conversationHistory = [];
+
+      if (conversations.length > 0) {
+        conversations.sort(
+          (a, b) => b.updatedAt - a.updatedAt
+        );
+
+        activeConversationId = conversations[0].id;
+        conversationHistory = conversations[0].messages;
+      } else {
+        createConversation();
+      }
+
+      renderChat();
+    }
+
+    saveConversations();
+    renderHistoryList();
+  }
+
+  function startNewChat() {
+    if (isSending) return;
+
+    createConversation();
+    renderChat();
+    closeSidebar();
+  }
+
+  /* ------------------------------
+     CHAT MESSAGES
+  ------------------------------ */
 
   function addMessage(role, content) {
     const chatMessages = $("chatMessages");
+
     if (!chatMessages) return null;
+
     const message = document.createElement("div");
-    message.className = role === "user" ? "user-message" : "sentra-message";
+
+    message.className =
+      role === "user" ? "user-message" : "sentra-message";
+
     if (role !== "user") {
       const avatar = document.createElement("div");
       avatar.className = "message-avatar";
       avatar.textContent = "S";
       message.appendChild(avatar);
     }
+
     const messageContent = document.createElement("div");
     messageContent.className = "message-content";
+
     const paragraph = document.createElement("p");
     paragraph.textContent = content;
+
     messageContent.appendChild(paragraph);
     message.appendChild(messageContent);
+
     chatMessages.appendChild(message);
     chatMessages.scrollTop = chatMessages.scrollHeight;
+
     return message;
   }
 
   function showWelcomeMessage() {
     const chatMessages = $("chatMessages");
+
     if (!chatMessages) return;
-    chatMessages.innerHTML = `<div class="sentra-message"><div class="message-avatar">S</div><div class="message-content"><p>Hello! I'm SENTRA AI. How can I help you today?</p></div></div>`;
+
+    chatMessages.innerHTML = `
+      <div class="sentra-message">
+        <div class="message-avatar">S</div>
+        <div class="message-content">
+          <p>Hello! I'm SENTRA AI. How can I help you today?</p>
+        </div>
+      </div>
+    `;
   }
 
+  function restoreMessages() {
+    const chatMessages = $("chatMessages");
+
+    if (!chatMessages) return;
+
+    chatMessages.replaceChildren();
+
+    if (conversationHistory.length === 0) {
+      showWelcomeMessage();
+      return;
+    }
+
+    conversationHistory.forEach((message) => {
+      addMessage(message.role, message.content);
+    });
+  }
+
+  /* ------------------------------
+     IDENTITY ANSWERS
+  ------------------------------ */
+
   function getIdentityAnswer(message) {
-    const text = message.toLowerCase().replace(/[?!.,]/g, " ").replace(/\s+/g, " ").trim();
-    if ((text.includes("model") || text.includes("llm")) && /(created|made|developed|provider)/.test(text)) {
+    const text = message.toLowerCase()
+      .replace(/[?!.,]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (
+      (text.includes("model") || text.includes("llm")) &&
+      /(created|made|developed|provider)/.test(text)
+    ) {
       return "The AI model and its provider are configured by SENTRA AI's backend. I can identify them accurately when that information is configured.";
     }
-    if (text.includes("groq") && /(api|provider|host)/.test(text)) {
+
+    if (
+      text.includes("groq") &&
+      /(api|provider|host)/.test(text)
+    ) {
       return "Groq provides the API infrastructure used by this SENTRA AI application.";
     }
-    const asksOwnership = /\b(owner|owns|ownership|founder|founded|creator|created|developer|developed)\b/.test(text);
-    const asksIdentity = /\b(you|your|sentra|company|project|ai)\b/.test(text);
+
+    const asksOwnership =
+      /\b(owner|owns|ownership|founder|founded|creator|created|developer|developed)\b/
+        .test(text);
+
+    const asksIdentity =
+      /\b(you|your|sentra|company|project|ai)\b/.test(text);
+
     if (asksOwnership && (asksIdentity || text.includes("who"))) {
       return "My owner and founder is Aarush Khandare. I am SENTRA AI, developed under SENTRA Technologies.";
     }
-    if (/\b(who are you|what are you|your name|name of this ai|which ai are you)\b/.test(text)) {
+
+    if (
+      /\b(who are you|what are you|your name|name of this ai|which ai are you)\b/
+        .test(text)
+    ) {
       return "I am SENTRA AI, your intelligent AI assistant, developed under SENTRA Technologies.";
     }
-    if ((text.includes("which company") || text.includes("what company") || text.includes("company name")) && (text.includes("you") || text.includes("sentra"))) {
+
+    if (
+      (
+        text.includes("which company") ||
+        text.includes("what company") ||
+        text.includes("company name")
+      ) &&
+      (text.includes("you") || text.includes("sentra"))
+    ) {
       return "I am developed under SENTRA Technologies. My owner and founder is Aarush Khandare.";
     }
+
     return null;
   }
 
+  /* ------------------------------
+     CHAT WORKSPACE
+  ------------------------------ */
+
   function renderChat() {
+    ensureHistoryPanel();
+
+    let conversation = getActiveConversation();
+
+    if (!conversation) {
+      if (conversations.length > 0) {
+        conversations.sort(
+          (a, b) => b.updatedAt - a.updatedAt
+        );
+
+        conversation = conversations[0];
+        activeConversationId = conversation.id;
+      } else {
+        conversation = createConversation();
+      }
+    }
+
+    conversationHistory = conversation.messages;
+
     featureContent.innerHTML = `
       <div class="chat-workspace">
-        <div class="chat-header"><div><h1>SENTRA AI</h1><p>Your intelligent workspace</p></div><button id="newChatButton">+ New Chat</button></div>
-        <div class="chat-messages" id="chatMessages"><div class="sentra-message"><div class="message-avatar">S</div><div class="message-content"><p>Hello! I'm SENTRA AI. How can I help you today?</p></div></div></div>
-        <div class="chat-input-area"><textarea id="chatInput" placeholder="Message SENTRA AI..." rows="1"></textarea><button id="sendButton">Send</button></div>
-        <p class="chat-disclaimer">SENTRA AI can make mistakes. Verify important information.</p>
-      </div>`;
-    conversationHistory = [];
+        <div class="chat-header">
+          <div>
+            <h1>SENTRA AI</h1>
+            <p>Your intelligent workspace</p>
+          </div>
+          <button id="newChatButton" type="button">+ New Chat</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="chat-input-area">
+          <textarea id="chatInput"
+            placeholder="Message SENTRA AI..."
+            rows="1"></textarea>
+          <button id="sendButton" type="button">Send</button>
+        </div>
+
+        <p class="chat-disclaimer">
+          SENTRA AI can make mistakes. Verify important information.
+        </p>
+      </div>
+    `;
+
+    restoreMessages();
+    renderHistoryList();
+
     const chatInput = $("chatInput");
     const sendButton = $("sendButton");
-    $("newChatButton")?.addEventListener("click", () => {
-      if (isSending) return;
-      conversationHistory = [];
-      showWelcomeMessage();
-      chatInput.value = "";
-      chatInput.focus();
-    });
+
+    $("newChatButton")?.addEventListener("click", startNewChat);
+
     sendButton?.addEventListener("click", sendMessage);
+
     chatInput?.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
@@ -106,86 +712,223 @@
     });
   }
 
+  /* ------------------------------
+     SEND MESSAGE
+  ------------------------------ */
+
   async function sendMessage() {
     if (isSending) return;
+
     const chatInput = $("chatInput");
     const sendButton = $("sendButton");
+
     if (!chatInput || !sendButton) return;
+
     const userMessage = chatInput.value.trim();
+
     if (!userMessage) return;
+
+    const conversation = getActiveConversation();
+
+    if (!conversation) return;
+
     isSending = true;
     sendButton.disabled = true;
     chatInput.disabled = true;
+
     addMessage("user", userMessage);
     chatInput.value = "";
 
+    conversationHistory.push({
+      role: "user",
+      content: userMessage
+    });
+
+    updateConversationTitle(userMessage);
+    saveCurrentConversation();
+
     const identityAnswer = getIdentityAnswer(userMessage);
+
     if (identityAnswer) {
-      conversationHistory.push({ role: "user", content: userMessage }, { role: "assistant", content: identityAnswer });
+      conversationHistory.push({
+        role: "assistant",
+        content: identityAnswer
+      });
+
       addMessage("assistant", identityAnswer);
+      saveCurrentConversation();
+
       isSending = false;
       sendButton.disabled = false;
       chatInput.disabled = false;
       chatInput.focus();
+
       return;
     }
 
-    conversationHistory.push({ role: "user", content: userMessage });
-    const loadingMessage = addMessage("assistant", "SENTRA AI is thinking...");
+    const loadingMessage = addMessage(
+      "assistant",
+      "SENTRA AI is thinking..."
+    );
+
     const replyElement = loadingMessage?.querySelector("p");
+
     try {
+      if (
+        !window.SentraAPI ||
+        typeof window.SentraAPI.sendMessage !== "function"
+      ) {
+        throw new Error("SENTRA AI API is not available.");
+      }
+
       const reply = await window.SentraAPI.sendMessage([
         { role: "system", content: SYSTEM_PROMPT },
         ...conversationHistory.slice(-20)
       ]);
-      if (replyElement) replyElement.textContent = reply;
-      conversationHistory.push({ role: "assistant", content: reply });
+
+      if (typeof reply !== "string" || !reply.trim()) {
+        throw new Error("The AI returned an empty response.");
+      }
+
+      if (replyElement) {
+        replyElement.textContent = reply;
+      }
+
+      conversationHistory.push({
+        role: "assistant",
+        content: reply
+      });
+
+      saveCurrentConversation();
+
     } catch (error) {
       console.error("SENTRA AI error:", error);
-      if (replyElement) replyElement.textContent = "Sorry, something went wrong: " + error.message;
-      conversationHistory.pop();
+
+      if (replyElement) {
+        replyElement.textContent =
+          "Sorry, something went wrong: " +
+          (error.message || "Please try again.");
+      }
+
+      // Keep the user's message saved so it is not lost.
+      saveCurrentConversation();
+
     } finally {
       isSending = false;
-      sendButton.disabled = false;
-      chatInput.disabled = false;
-      chatInput.focus();
+
+      const currentSendButton = $("sendButton");
+      const currentChatInput = $("chatInput");
+
+      if (currentSendButton) {
+        currentSendButton.disabled = false;
+      }
+
+      if (currentChatInput) {
+        currentChatInput.disabled = false;
+        currentChatInput.focus();
+      }
     }
   }
 
+  /* ------------------------------
+     PAGE NAVIGATION
+  ------------------------------ */
+
   function openPage(feature) {
-    if (!window.SentraFeatures.featureDetails[feature]) return;
-    if (homePage) homePage.style.display = "none";
-    if (featurePage) { featurePage.hidden = false; featurePage.style.display = "block"; }
-    if (feature === "chat") renderChat();
-    else window.SentraFeatures.renderPlaceholder(feature, featureContent);
+    if (!window.SentraFeatures?.featureDetails?.[feature]) {
+      return;
+    }
+
+    if (homePage) {
+      homePage.style.display = "none";
+    }
+
+    if (featurePage) {
+      featurePage.hidden = false;
+      featurePage.style.display = "block";
+    }
+
+    if (feature === "chat") {
+      renderChat();
+    } else {
+      window.SentraFeatures.renderPlaceholder(
+        feature,
+        featureContent
+      );
+    }
+
     closeSidebar();
     window.scrollTo(0, 0);
   }
 
   function showHome() {
-    if (featurePage) { featurePage.hidden = true; featurePage.style.display = "none"; }
-    if (homePage) homePage.style.display = "";
-    if (featureContent) featureContent.innerHTML = "";
+    if (featurePage) {
+      featurePage.hidden = true;
+      featurePage.style.display = "none";
+    }
+
+    if (homePage) {
+      homePage.style.display = "";
+    }
+
+    if (featureContent) {
+      featureContent.innerHTML = "";
+    }
+
     closeSidebar();
     window.scrollTo(0, 0);
   }
+
   backHome?.addEventListener("click", showHome);
 
   document.addEventListener("click", (event) => {
-    const action = event.target.closest(".action-card[data-page], .nav-item[data-page]");
+    const action = event.target.closest(
+      ".action-card[data-page], .nav-item[data-page]"
+    );
+
     if (!action) return;
+
     event.preventDefault();
+
     const feature = action.dataset.page;
-    if (feature === "home") showHome();
-    else if (feature) openPage(feature);
+
+    if (feature === "home") {
+      showHome();
+    } else if (feature) {
+      openPage(feature);
+    }
   });
 
+  /* ------------------------------
+     INITIALIZATION
+  ------------------------------ */
+
   function initializeSentraAI() {
+    loadConversations();
+    ensureHistoryPanel();
+    renderHistoryList();
+
     closeSidebar();
-    if (featurePage) { featurePage.hidden = true; featurePage.style.display = "none"; }
-    if (homePage) homePage.style.display = "";
+
+    if (featurePage) {
+      featurePage.hidden = true;
+      featurePage.style.display = "none";
+    }
+
+    if (homePage) {
+      homePage.style.display = "";
+    }
+
     console.log("SENTRA AI V2 initialized.");
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initializeSentraAI);
-  else initializeSentraAI();
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeSentraAI
+    );
+  } else {
+    initializeSentraAI();
+  }
+
 })();
