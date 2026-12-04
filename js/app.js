@@ -1,6 +1,10 @@
 
 /* SENTRA AI V2 — Application Controller
-   Includes local chat history and conversation management.
+   Includes:
+   - Local chat history
+   - Conversation management
+   - Voice input
+   - AI response text-to-speech
    Preserves the existing V1 page structure and class names.
 */
 
@@ -22,6 +26,15 @@
   let activeConversationId = null;
   let conversationHistory = [];
   let isSending = false;
+
+  // Voice controls
+  let recognition = null;
+  let isListening = false;
+  let speechBaseText = "";
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
 
   const SYSTEM_PROMPT = `You are SENTRA AI, the official AI assistant developed under SENTRA Technologies.
 
@@ -438,6 +451,9 @@ BEHAVIOUR:
 
     if (!conversation || isSending) return;
 
+    stopListening();
+    stopSpeaking();
+
     activeConversationId = id;
     conversationHistory = conversation.messages;
 
@@ -516,9 +532,208 @@ BEHAVIOUR:
   function startNewChat() {
     if (isSending) return;
 
+    stopListening();
+    stopSpeaking();
+
     createConversation();
     renderChat();
     closeSidebar();
+  }
+
+  /* ------------------------------
+     VOICE INPUT
+  ------------------------------ */
+
+  function setVoiceStatus(message) {
+    const status = $("voiceStatus");
+
+    if (status) {
+      status.textContent = message || "";
+    }
+  }
+
+  function updateMicButton() {
+    const button = $("micButton");
+
+    if (!button) return;
+
+    button.textContent = isListening ? "Stop Mic" : "Mic";
+    button.classList.toggle("listening", isListening);
+    button.setAttribute(
+      "aria-label",
+      isListening ? "Stop voice input" : "Start voice input"
+    );
+    button.title = isListening
+      ? "Stop voice input"
+      : "Start voice input";
+  }
+
+  function startListening() {
+    if (!SpeechRecognition) {
+      setVoiceStatus(
+        "Voice input is not supported by this browser."
+      );
+      return;
+    }
+
+    if (isSending) {
+      setVoiceStatus("Wait until SENTRA AI finishes responding.");
+      return;
+    }
+
+    if (isListening && recognition) {
+      stopListening();
+      return;
+    }
+
+    const chatInput = $("chatInput");
+
+    if (!chatInput) return;
+
+    try {
+      recognition = new SpeechRecognition();
+      recognition.lang = "en-IN";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      speechBaseText = chatInput.value.trim();
+
+      recognition.onstart = () => {
+        isListening = true;
+        updateMicButton();
+        setVoiceStatus("Listening... Speak now.");
+      };
+
+      recognition.onresult = (event) => {
+        let finalTranscript = "";
+        let interimTranscript = "";
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript + " ";
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+
+        const spokenText =
+          (speechBaseText ? speechBaseText + " " : "") +
+          finalTranscript +
+          interimTranscript;
+
+        chatInput.value = spokenText.trimStart();
+      };
+
+      recognition.onerror = (event) => {
+        let message = "Voice input could not start.";
+
+        if (event.error === "not-allowed" ||
+            event.error === "service-not-allowed") {
+          message = "Microphone permission was denied. Check browser permissions.";
+        } else if (event.error === "no-speech") {
+          message = "No speech detected. Try speaking again.";
+        } else if (event.error === "network") {
+          message = "Speech recognition needs a working internet connection.";
+        }
+
+        setVoiceStatus(message);
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        updateMicButton();
+
+        if ($("voiceStatus")?.textContent === "Listening... Speak now.") {
+          setVoiceStatus("Voice input stopped.");
+        }
+
+        recognition = null;
+      };
+
+      recognition.start();
+
+    } catch (error) {
+      isListening = false;
+      updateMicButton();
+
+      setVoiceStatus(
+        "Could not start the microphone. Please try again."
+      );
+
+      console.error("SENTRA AI voice input error:", error);
+    }
+  }
+
+  function stopListening() {
+    if (recognition) {
+      try {
+        recognition.stop();
+      } catch (error) {
+        console.warn("SENTRA AI: Could not stop recognition.", error);
+      }
+    }
+
+    isListening = false;
+    updateMicButton();
+  }
+
+  /* ------------------------------
+     AI VOICE RESPONSE
+  ------------------------------ */
+
+  function speakLatestReply() {
+    if (!("speechSynthesis" in window)) {
+      setVoiceStatus(
+        "Voice responses are not supported by this browser."
+      );
+      return;
+    }
+
+    const latestReply = [...conversationHistory]
+      .reverse()
+      .find((message) =>
+        message.role === "assistant" &&
+        typeof message.content === "string" &&
+        message.content.trim() &&
+        message.content !== "SENTRA AI is thinking..."
+      );
+
+    if (!latestReply) {
+      setVoiceStatus("There is no AI response to read yet.");
+      return;
+    }
+
+    stopSpeaking();
+
+    const utterance = new SpeechSynthesisUtterance(
+      latestReply.content
+    );
+
+    utterance.lang = "en-IN";
+    utterance.rate = 1;
+    utterance.pitch = 1;
+
+    utterance.onstart = () => {
+      setVoiceStatus("SENTRA AI is speaking...");
+    };
+
+    utterance.onend = () => {
+      setVoiceStatus("Finished speaking.");
+    };
+
+    utterance.onerror = () => {
+      setVoiceStatus("Could not play the voice response.");
+    };
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function stopSpeaking() {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
   }
 
   /* ------------------------------
@@ -650,6 +865,9 @@ BEHAVIOUR:
   ------------------------------ */
 
   function renderChat() {
+    stopListening();
+    stopSpeaking();
+
     ensureHistoryPanel();
 
     let conversation = getActiveConversation();
@@ -685,8 +903,27 @@ BEHAVIOUR:
           <textarea id="chatInput"
             placeholder="Message SENTRA AI..."
             rows="1"></textarea>
+
+          <button id="micButton"
+            type="button"
+            aria-label="Start voice input"
+            title="Start voice input">Mic</button>
+
           <button id="sendButton" type="button">Send</button>
+
+          <button id="speakButton"
+            type="button"
+            aria-label="Read latest AI response"
+            title="Read latest AI response">Speak</button>
+
+          <button id="stopSpeakingButton"
+            type="button"
+            aria-label="Stop voice response"
+            title="Stop voice response">Stop</button>
         </div>
+
+        <p id="voiceStatus" class="voice-status"
+          role="status" aria-live="polite"></p>
 
         <p class="chat-disclaimer">
           SENTRA AI can make mistakes. Verify important information.
@@ -703,6 +940,21 @@ BEHAVIOUR:
     $("newChatButton")?.addEventListener("click", startNewChat);
 
     sendButton?.addEventListener("click", sendMessage);
+
+    $("micButton")?.addEventListener("click", startListening);
+
+    $("speakButton")?.addEventListener(
+      "click",
+      speakLatestReply
+    );
+
+    $("stopSpeakingButton")?.addEventListener(
+      "click",
+      () => {
+        stopSpeaking();
+        setVoiceStatus("Voice playback stopped.");
+      }
+    );
 
     chatInput?.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey) {
@@ -731,6 +983,9 @@ BEHAVIOUR:
     const conversation = getActiveConversation();
 
     if (!conversation) return;
+
+    stopListening();
+    stopSpeaking();
 
     isSending = true;
     sendButton.disabled = true;
@@ -810,7 +1065,6 @@ BEHAVIOUR:
           (error.message || "Please try again.");
       }
 
-      // Keep the user's message saved so it is not lost.
       saveCurrentConversation();
 
     } finally {
@@ -851,6 +1105,9 @@ BEHAVIOUR:
     if (feature === "chat") {
       renderChat();
     } else {
+      stopListening();
+      stopSpeaking();
+
       window.SentraFeatures.renderPlaceholder(
         feature,
         featureContent
@@ -862,6 +1119,9 @@ BEHAVIOUR:
   }
 
   function showHome() {
+    stopListening();
+    stopSpeaking();
+
     if (featurePage) {
       featurePage.hidden = true;
       featurePage.style.display = "none";
