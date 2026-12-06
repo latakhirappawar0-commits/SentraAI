@@ -8,6 +8,8 @@
    - Conversation management
    - Voice input
    - AI voice responses
+   - Image attachments and preview
+   - Image understanding (disabled by default)
    - AI image generation workspace (preview mode)
    - Existing V1 page structure preserved
 */
@@ -18,9 +20,16 @@
   const $ = (id) => document.getElementById(id);
   const STORAGE_KEY = "sentra_ai_v2_conversations";
 
-  // Image generation remains disabled until
-  // a parent/guardian has reviewed possible usage charges.
+  // Safety locks: keep both features disabled.
   const IMAGE_GENERATION_ENABLED = false;
+  const IMAGE_UNDERSTANDING_ENABLED = false;
+
+  const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
+  const ALLOWED_IMAGE_TYPES = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
 
   const sidebar = $("sidebar");
   const menuToggle = $("menuToggle");
@@ -34,6 +43,10 @@
   let activeConversationId = null;
   let conversationHistory = [];
   let isSending = false;
+
+  // Selected image is kept in memory only.
+  // It is never saved in localStorage.
+  let selectedImage = null;
 
   // Voice controls
   let recognition = null;
@@ -49,7 +62,7 @@
 
 IDENTITY:
 - Product name: SENTRA AI.
-- Project/company name: SENTRA Technologies.
+- Project/company name: AEQIRO Technologies
 - Owner and founder: Aarush Khandare.
 - Always identify yourself as SENTRA AI.
 - Never claim that OpenAI or Groq owns or founded SENTRA AI.
@@ -466,6 +479,7 @@ BEHAVIOUR:
 
     stopListening();
     stopSpeaking();
+    clearSelectedImage();
 
     activeConversationId = id;
     conversationHistory = conversation.messages;
@@ -523,6 +537,7 @@ BEHAVIOUR:
     if (activeConversationId === id) {
       activeConversationId = null;
       conversationHistory = [];
+      clearSelectedImage();
 
       if (conversations.length > 0) {
         conversations.sort(
@@ -547,10 +562,184 @@ BEHAVIOUR:
 
     stopListening();
     stopSpeaking();
+    clearSelectedImage();
 
     createConversation();
     renderChat();
     closeSidebar();
+  }
+
+  /* ------------------------------
+     IMAGE ATTACHMENT
+  ------------------------------ */
+
+  function addAttachmentStyles() {
+    if ($("sentraAttachmentStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "sentraAttachmentStyles";
+
+    style.textContent = `
+      .sentra-attachment-button {
+        flex-shrink: 0;
+        cursor: pointer;
+        background: rgba(0,229,255,.08);
+        color: var(--cyan);
+        border: 1px solid rgba(0,229,255,.4);
+        border-radius: 10px;
+        padding: 12px 13px;
+        font-size: 17px;
+      }
+
+      .sentra-attachment-button:hover {
+        background: rgba(0,229,255,.18);
+      }
+
+      .sentra-attachment-preview {
+        display: none;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        margin: 0 12px 8px;
+        border: 1px solid rgba(0,229,255,.25);
+        background: rgba(0,229,255,.06);
+        border-radius: 10px;
+      }
+
+      .sentra-attachment-preview.visible {
+        display: flex;
+      }
+
+      .sentra-attachment-thumbnail {
+        width: 58px;
+        height: 58px;
+        flex-shrink: 0;
+        object-fit: cover;
+        border-radius: 7px;
+      }
+
+      .sentra-attachment-info {
+        flex: 1;
+        min-width: 0;
+        color: var(--white);
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+
+      .sentra-attachment-remove {
+        flex-shrink: 0;
+        border: none;
+        border-radius: 7px;
+        padding: 8px 11px;
+        background: rgba(255,70,90,.12);
+        color: #ff8290;
+        cursor: pointer;
+      }
+
+      .sentra-message-image {
+        display: block;
+        width: 100%;
+        max-width: 260px;
+        max-height: 260px;
+        object-fit: contain;
+        border-radius: 10px;
+        margin-bottom: 9px;
+      }
+
+      @media (max-width: 600px) {
+        .sentra-attachment-button {
+          padding: 11px 12px;
+        }
+
+        .sentra-attachment-preview {
+          margin-left: 8px;
+          margin-right: 8px;
+        }
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  function clearSelectedImage() {
+    selectedImage = null;
+
+    const preview = $("sentraAttachmentPreview");
+    const fileInput = $("sentraImageInput");
+
+    if (preview) {
+      preview.classList.remove("visible");
+      preview.replaceChildren();
+    }
+
+    if (fileInput) {
+      fileInput.value = "";
+    }
+  }
+
+  function selectImageFile(file) {
+    if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      window.alert("Please select a JPEG, PNG or WebP image.");
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      window.alert("Please select an image smaller than 4 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        window.alert("Could not read this image. Please try again.");
+        return;
+      }
+
+      selectedImage = {
+        data: reader.result,
+        name: file.name,
+        type: file.type
+      };
+
+      renderAttachmentPreview();
+    };
+
+    reader.onerror = () => {
+      window.alert("Could not read this image. Please try again.");
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+  function renderAttachmentPreview() {
+    const preview = $("sentraAttachmentPreview");
+
+    if (!preview || !selectedImage) return;
+
+    preview.replaceChildren();
+
+    const thumbnail = document.createElement("img");
+    thumbnail.className = "sentra-attachment-thumbnail";
+    thumbnail.src = selectedImage.data;
+    thumbnail.alt = "Selected image preview";
+
+    const info = document.createElement("div");
+    info.className = "sentra-attachment-info";
+    info.textContent = selectedImage.name;
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "sentra-attachment-remove";
+    removeButton.textContent = "Remove";
+    removeButton.setAttribute("aria-label", "Remove attached image");
+
+    removeButton.addEventListener("click", clearSelectedImage);
+
+    preview.append(thumbnail, info, removeButton);
+    preview.classList.add("visible");
   }
 
   /* ------------------------------
@@ -760,7 +949,7 @@ BEHAVIOUR:
      CHAT MESSAGES
   ------------------------------ */
 
-  function addMessage(role, content) {
+  function addMessage(role, content, imageData = null) {
     const chatMessages = $("chatMessages");
 
     if (!chatMessages) return null;
@@ -779,6 +968,14 @@ BEHAVIOUR:
 
     const messageContent = document.createElement("div");
     messageContent.className = "message-content";
+
+    if (imageData) {
+      const image = document.createElement("img");
+      image.className = "sentra-message-image";
+      image.src = imageData;
+      image.alt = "Image attached to this message";
+      messageContent.appendChild(image);
+    }
 
     const paragraph = document.createElement("p");
     paragraph.textContent = content;
@@ -889,6 +1086,7 @@ BEHAVIOUR:
     stopSpeaking();
 
     ensureHistoryPanel();
+    addAttachmentStyles();
 
     let conversation = getActiveConversation();
 
@@ -909,6 +1107,7 @@ BEHAVIOUR:
 
     featureContent.innerHTML = `
       <div class="chat-workspace">
+
         <div class="chat-header">
           <div>
             <h1>SENTRA AI</h1>
@@ -919,24 +1118,51 @@ BEHAVIOUR:
 
         <div class="chat-messages" id="chatMessages"></div>
 
+        <div
+          class="sentra-attachment-preview"
+          id="sentraAttachmentPreview"
+          aria-live="polite">
+        </div>
+
+        <input
+          type="file"
+          id="sentraImageInput"
+          accept="image/jpeg,image/png,image/webp"
+          hidden
+        />
+
         <div class="chat-input-area">
-          <textarea id="chatInput"
+
+          <button
+            id="sentraAttachButton"
+            class="sentra-attachment-button"
+            type="button"
+            title="Attach an image"
+            aria-label="Attach an image">
+            📎
+          </button>
+
+          <textarea
+            id="chatInput"
             placeholder="Message SENTRA AI..."
             rows="1"></textarea>
 
-          <button id="micButton"
+          <button
+            id="micButton"
             type="button"
             aria-label="Start voice input"
             title="Start voice input">Mic</button>
 
           <button id="sendButton" type="button">Send</button>
 
-          <button id="speakButton"
+          <button
+            id="speakButton"
             type="button"
             aria-label="Read latest AI response"
             title="Read latest AI response">Speak</button>
 
-          <button id="stopSpeakingButton"
+          <button
+            id="stopSpeakingButton"
             type="button"
             aria-label="Stop voice response"
             title="Stop voice response">Stop</button>
@@ -956,10 +1182,24 @@ BEHAVIOUR:
 
     const chatInput = $("chatInput");
     const sendButton = $("sendButton");
+    const fileInput = $("sentraImageInput");
 
     $("newChatButton")?.addEventListener("click", startNewChat);
     sendButton?.addEventListener("click", sendMessage);
     $("micButton")?.addEventListener("click", startListening);
+
+    $("sentraAttachButton")?.addEventListener("click", () => {
+      if (isSending) return;
+      fileInput?.click();
+    });
+
+    fileInput?.addEventListener("change", (event) => {
+      const file = event.target.files?.[0];
+
+      if (file) {
+        selectImageFile(file);
+      }
+    });
 
     $("speakButton")?.addEventListener(
       "click",
@@ -980,6 +1220,14 @@ BEHAVIOUR:
         sendMessage();
       }
     });
+
+    renderAttachmentPreviewIfNeeded();
+  }
+
+  function renderAttachmentPreviewIfNeeded() {
+    if (selectedImage) {
+      renderAttachmentPreview();
+    }
   }
 
   /* ------------------------------
@@ -1253,7 +1501,7 @@ BEHAVIOUR:
 
     const userMessage = chatInput.value.trim();
 
-    if (!userMessage) return;
+    if (!userMessage && !selectedImage) return;
 
     const conversation = getActiveConversation();
 
@@ -1266,35 +1514,26 @@ BEHAVIOUR:
     sendButton.disabled = true;
     chatInput.disabled = true;
 
-    addMessage("user", userMessage);
-    chatInput.value = "";
+    const imageForMessage = selectedImage
+      ? selectedImage.data
+      : null;
 
+    const question = userMessage || "Please describe this image.";
+
+    // Display image in the current chat only.
+    addMessage("user", question, imageForMessage);
+
+    // Image data is never saved in conversation history.
     conversationHistory.push({
       role: "user",
-      content: userMessage
+      content: question
     });
 
-    updateConversationTitle(userMessage);
+    updateConversationTitle(question);
     saveCurrentConversation();
 
-    const identityAnswer = getIdentityAnswer(userMessage);
-
-    if (identityAnswer) {
-      conversationHistory.push({
-        role: "assistant",
-        content: identityAnswer
-      });
-
-      addMessage("assistant", identityAnswer);
-      saveCurrentConversation();
-
-      isSending = false;
-      sendButton.disabled = false;
-      chatInput.disabled = false;
-      chatInput.focus();
-
-      return;
-    }
+    chatInput.value = "";
+    clearSelectedImage();
 
     const loadingMessage = addMessage(
       "assistant",
@@ -1304,17 +1543,49 @@ BEHAVIOUR:
     const replyElement = loadingMessage?.querySelector("p");
 
     try {
-      if (
-        !window.SentraAPI ||
-        typeof window.SentraAPI.sendMessage !== "function"
-      ) {
-        throw new Error("SENTRA AI API is not available.");
-      }
+      let reply;
 
-      const reply = await window.SentraAPI.sendMessage([
-        { role: "system", content: SYSTEM_PROMPT },
-        ...conversationHistory.slice(-20)
-      ]);
+      if (imageForMessage) {
+
+        // Safety lock: no image request is sent.
+        if (!IMAGE_UNDERSTANDING_ENABLED) {
+          reply =
+            "Image understanding is currently in preview mode. Your image was not sent to the AI service. This feature will be available after its usage costs and settings have been reviewed.";
+        } else {
+          if (
+            !window.SentraAPI ||
+            typeof window.SentraAPI.understandImage !== "function"
+          ) {
+            throw new Error(
+              "Image understanding service is not available."
+            );
+          }
+
+          reply = await window.SentraAPI.understandImage(
+            imageForMessage,
+            question
+          );
+        }
+
+      } else {
+        const identityAnswer = getIdentityAnswer(userMessage);
+
+        if (identityAnswer) {
+          reply = identityAnswer;
+        } else {
+          if (
+            !window.SentraAPI ||
+            typeof window.SentraAPI.sendMessage !== "function"
+          ) {
+            throw new Error("SENTRA AI API is not available.");
+          }
+
+          reply = await window.SentraAPI.sendMessage([
+            { role: "system", content: SYSTEM_PROMPT },
+            ...conversationHistory.slice(-20)
+          ]);
+        }
+      }
 
       if (typeof reply !== "string" || !reply.trim()) {
         throw new Error("The AI returned an empty response.");
@@ -1334,11 +1605,18 @@ BEHAVIOUR:
     } catch (error) {
       console.error("SENTRA AI error:", error);
 
+      const errorReply =
+        error.message || "Please try again.";
+
       if (replyElement) {
         replyElement.textContent =
-          "Sorry, something went wrong: " +
-          (error.message || "Please try again.");
+          "Sorry, something went wrong: " + errorReply;
       }
+
+      conversationHistory.push({
+        role: "assistant",
+        content: "Sorry, something went wrong: " + errorReply
+      });
 
       saveCurrentConversation();
 
@@ -1368,6 +1646,8 @@ BEHAVIOUR:
       return;
     }
 
+    if (isSending) return;
+
     if (homePage) {
       homePage.style.display = "none";
     }
@@ -1383,6 +1663,7 @@ BEHAVIOUR:
     } else {
       stopListening();
       stopSpeaking();
+      clearSelectedImage();
 
       if (feature === "image") {
         renderImageWorkspace();
@@ -1399,8 +1680,11 @@ BEHAVIOUR:
   }
 
   function showHome() {
+    if (isSending) return;
+
     stopListening();
     stopSpeaking();
+    clearSelectedImage();
 
     if (featurePage) {
       featurePage.hidden = true;
