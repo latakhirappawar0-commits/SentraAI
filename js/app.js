@@ -15,7 +15,7 @@
 
   // Feature controls
   const IMAGE_GENERATION_ENABLED = true;
-  const IMAGE_UNDERSTANDING_ENABLED = false;
+  const IMAGE_UNDERSTANDING_ENABLED = true;
 
   const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
 
