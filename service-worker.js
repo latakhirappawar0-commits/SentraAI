@@ -1,7 +1,11 @@
 
-/* SENTRA AI V2 — Service Worker */
+/* SENTRA AI V1.0 — Service Worker
+   Developed by AEQIRO Technologies
+*/
 
-const CACHE_NAME = "sentra-ai-v2-2";
+"use strict";
+
+const CACHE_NAME = "sentra-ai-v1-1";
 
 const CORE_FILES = [
   "./",
@@ -30,16 +34,16 @@ self.addEventListener("install", event => {
     (async () => {
       const cache = await caches.open(CACHE_NAME);
 
-      // Core files must be available.
+      // Required application files.
       await cache.addAll(CORE_FILES);
 
-      // Optional images should not block installation.
+      // Optional assets must not block installation.
       await Promise.all(
         OPTIONAL_FILES.map(async file => {
           try {
             await cache.add(file);
-          } catch (error) {
-            console.warn("Optional file not cached:", file);
+          } catch {
+            console.warn("Optional asset unavailable:", file);
           }
         })
       );
@@ -57,7 +61,10 @@ self.addEventListener("activate", event => {
 
       await Promise.all(
         keys
-          .filter(key => key !== CACHE_NAME)
+          .filter(key =>
+            key.startsWith("sentra-ai-") &&
+            key !== CACHE_NAME
+          )
           .map(key => caches.delete(key))
       );
 
@@ -68,39 +75,62 @@ self.addEventListener("activate", event => {
 
 /* FETCH */
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
+  const request = event.request;
 
-  const url = new URL(event.request.url);
+  if (request.method !== "GET") return;
 
-  // Handle only this website.
+  const url = new URL(request.url);
+
+  // Only handle this website.
   if (url.origin !== self.location.origin) return;
+
+  // Never cache backend API requests.
+  if (url.pathname.startsWith("/.netlify/functions/")) {
+    return;
+  }
 
   event.respondWith(
     (async () => {
       try {
-        const response = await fetch(event.request);
+        const response = await fetch(request);
 
-        if (response.ok) {
+        // Cache successful same-origin responses.
+        if (response.ok && response.type === "basic") {
           const cache = await caches.open(CACHE_NAME);
-          await cache.put(event.request, response.clone());
+
+          await cache.put(
+            request,
+            response.clone()
+          );
         }
 
         return response;
+
       } catch (error) {
-        const cachedResponse = await caches.match(event.request);
+        const cachedResponse = await caches.match(request);
 
-        if (cachedResponse) return cachedResponse;
-
-        // Offline fallback for page navigation.
-        if (event.request.mode === "navigate") {
-          const offlinePage = await caches.match("./index.html");
-          if (offlinePage) return offlinePage;
+        if (cachedResponse) {
+          return cachedResponse;
         }
 
-        return new Response("You are offline. Please reconnect and try again.", {
-          status: 503,
-          headers: { "Content-Type": "text/plain" }
-        });
+        // Offline navigation fallback.
+        if (request.mode === "navigate") {
+          const offlinePage = await caches.match("./index.html");
+
+          if (offlinePage) {
+            return offlinePage;
+          }
+        }
+
+        return new Response(
+          "You are offline. Please reconnect and try again.",
+          {
+            status: 503,
+            headers: {
+              "Content-Type": "text/plain; charset=utf-8"
+            }
+          }
+        );
       }
     })()
   );
