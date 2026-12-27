@@ -14,7 +14,300 @@
 
     <meta name="mobile-web-app-capable" content="yes">
 
+    <meta name="apple-mobile-web-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#030817">
+
+    <meta name="description"
+          content="SENTRA AI - Your intelligent AI assistant by AEQIRO Technologies.">
+
+    <meta name="mobile-web-app-capable" content="yes">
+
     <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <meta name="apple-mobile-web-app-status-bar-style"
+          content="black-translucent">
+
+    <meta name="apple-mobile-web-app-title"
+          content="SENTRA AI">
+
+    <title>SENTRA AI | Version 1.0</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="./manifest.json">
+
+    <!-- App Icons -->
+    <link rel="icon"
+          type="image/png"
+          href="assets/logo/logo.png">
+
+    <link rel="apple-touch-icon"
+          href="assets/logo/logo.png">
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <img src="assets/logo/logo.png"
+                 class="brand-logo"
+                 alt="SENTRA AI">
+        </div>
+
+        <div class="sidebar-divider">
+            <span>✥</span>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="sidebar-navigation">
+
+            <a href="#" class="nav-item active" data-page="home">
+                <span class="nav-icon">⌂</span>
+                <span>Home</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="chat">
+                <span class="nav-icon">☏</span>
+                <span>Chat</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="tools">
+                <span class="nav-icon">⚙</span>
+                <span>Tools</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="explore">
+                <span class="nav-icon">⌕</span>
+                <span>Explore</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="analytics">
+                <span class="nav-icon">▥</span>
+                <span>Analytics</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="settings">
+                <span class="nav-icon">⚙</span>
+                <span>Settings</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="help">
+                <span class="nav-icon">?</span>
+                <span>Help</span>
+            </a>
+
+        </nav>
+
+        <!-- Account Section -->
+        <div class="account-section">
+
+            <div class="account-profile">
+
+                <div class="account-avatar">U</div>
+
+                <div class="account-details">
+                    <span class="account-name">Your Account</span>
+                    <span class="account-label">Personal Account</span>
+                </div>
+
+                <button class="account-menu"
+                        aria-label="Account menu">
+                    ⋮
+                </button>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Top Navigation -->
+        <header class="top-navigation">
+
+            <button class="menu-toggle"
+                    id="menuToggle"
+                    aria-label="Open menu">
+                ☰
+            </button>
+
+            <div class="mobile-brand">
+
+                <img src="assets/logo/logo.png"
+                     alt="SENTRA AI">
+
+                <span>SENTRA AI</span>
+
+            </div>
+
+            <div class="top-navigation-text">
+                THINK <span>•</span> PLAN <span>•</span>
+                CREATE <span>•</span> ACHIEVE.
+            </div>
+
+        </header>
+
+        <!-- Workspace -->
+        <section class="workspace">
+
+            <!-- Home Page -->
+            <section class="home-page" id="homePage">
+
+                <div class="ai-reactor">
+
+                    <img src="assets/images/sentra-reactor.png"
+                         alt="SENTRA AI Reactor">
+
+                </div>
+
+                <!-- Quick Actions -->
+                <section class="quick-actions">
+
+                    <h1>Quick Action!</h1>
+
+                    <div class="action-grid">
+
+                        <button class="action-card"
+                                data-page="chat">
+
+                            <span class="action-title">
+                                START<br>CHAT
+                            </span>
+
+                            <span class="action-description">
+                                Talk with<br>SENTRA AI
+                            </span>
+
+                        </button>
+
+                        <button class="action-card"
+                                data-page="image">
+
+                            <span class="action-title">
+                                GENERATE<br>IMAGE
+                            </span>
+
+                            <span class="action-description">
+                                Turn ideas<br>into visuals
+                            </span>
+
+                        </button>
+
+                        <button class="action-card"
+                                data-page="code">
+
+                            <span class="action-title">
+                                WRITE<br>CODE
+                            </span>
+
+                            <span class="action-description">
+                                Build something<br>amazing
+                            </span>
+
+                        </button>
+
+                        <button class="action-card"
+                                data-page="study">
+
+                            <span class="action-title">
+                                STUDY<br>HELPER
+                            </span>
+
+                            <span class="action-description">
+                                Learn and<br>understand
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+            <!-- Feature Page -->
+            <section class="feature-page"
+                     id="featurePage"
+                     hidden>
+
+                <button class="back-home" id="backHome">
+                    ← Back to Home
+                </button>
+
+                <div class="feature-content"
+                     id="featureContent"></div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- Application JavaScript -->
+<script src="js/features.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+
+<!-- PWA Service Worker -->
+<script>
+(function () {
+    "use strict";
+
+    if ("serviceWorker" in navigator) {
+
+        window.addEventListener("load", function () {
+
+            navigator.serviceWorker.register(
+                "./service-worker.js"
+            )
+            .then(function (registration) {
+
+                console.log(
+                    "SENTRA AI V1 Service Worker registered:",
+                    registration.scope
+                );
+
+            })
+            .catch(function (error) {
+
+                console.error(
+                    "SENTRA AI Service Worker registration failed:",
+                    error
+                );
+
+            });
+
+        });
+
+    }
+
+})();
+</script>
+
+</body>
+</html>
+-capable" content="yes">
 
     <meta name="apple-mobile-web-app-status-bar-style"
           content="black-translucent">
