@@ -1,1 +1,104 @@
 
+/* =========================================
+   SENTRA AI V1.0
+   Responsive Design
+   AEQIRO Technologies
+========================================= */
+
+/* Tablets */
+@media (max-width: 1024px) {
+  .main-content {
+    margin-left: 240px;
+  }
+
+  .sidebar {
+    width: 240px;
+  }
+
+  .content-wrapper {
+    padding: 24px;
+  }
+}
+
+/* Small tablets and mobile */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: -280px;
+    top: 0;
+    bottom: 0;
+    width: 260px;
+    z-index: 1000;
+    transition: left 0.3s ease;
+  }
+
+  .sidebar.active {
+    left: 0;
+  }
+
+  .main-content {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+  }
+
+  .content-wrapper {
+    padding: 18px;
+  }
+
+  .dashboard-grid,
+  .features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chat-container {
+    width: 100%;
+  }
+}
+
+/* Mobile phones */
+@media (max-width: 480px) {
+  .content-wrapper {
+    padding: 14px;
+  }
+
+  .dashboard-grid,
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+
+  h2 {
+    font-size: 21px;
+  }
+
+  button {
+    max-width: 100%;
+  }
+
+  input,
+  textarea {
+    max-width: 100%;
+  }
+
+  .chat-input-container {
+    gap: 8px;
+  }
+
+  .chat-input-container textarea {
+    min-width: 0;
+  }
+}
+
+/* Desktop */
+@media (min-width: 769px) {
+  .mobile-menu-btn {
+    display: none;
+  }
+}
