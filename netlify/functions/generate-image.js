@@ -1,178 +1,99 @@
 
-/**
- * SENTRA AI V2
- * Developed by SENTRA Technologies
- * Owner & Founder: Aarush Khandare
- *
- * Netlify Image Generation Backend
- * Powered by Cloudflare Workers AI
- */
-
 const MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
 
-const CLOUDFLARE_API_URL =
-  "https://api.cloudflare.com/client/v4/accounts";
-
-exports.handler = async (event) => {
-
-  const headers = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Content-Type": "application/json"
-  };
-
-  const send = (statusCode, data) => ({
-    statusCode,
-    headers,
-    body: JSON.stringify(data)
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store"
+    }
   });
 
-  // Browser preflight
-  if (event.httpMethod === "OPTIONS") {
-    return {
-      statusCode: 204,
-      headers,
-      body: ""
-    };
-  }
-
-  if (event.httpMethod !== "POST") {
-    return send(405, {
-      error: "Method not allowed."
-    });
-  }
-
-  // Read credentials securely from Netlify
-  const apiToken = process.env.CLOUDFLARE_API_TOKEN;
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
-
-  if (!apiToken || !accountId) {
-    return send(500, {
-      error: "Image generation is not configured."
-    });
-  }
-
-  // Parse request
-  let payload;
-
-  try {
-    payload = JSON.parse(event.body || "{}");
-  } catch {
-    return send(400, {
-      error: "Invalid request format."
-    });
-  }
-
-  // Validate prompt
-  if (
-    typeof payload.prompt !== "string" ||
-    !payload.prompt.trim()
-  ) {
-    return send(400, {
-      error: "Please enter an image description."
-    });
-  }
-
-  const prompt = payload.prompt.trim();
-
-  if (prompt.length > 2000) {
-    return send(400, {
-      error: "Image description must be under 2000 characters."
-    });
+export default async (request) => {
+  if (request.method !== "POST") {
+    return json({ error: "Method not allowed" }, 405);
   }
 
   try {
+    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+    const apiToken = process.env.CLOUDFLARE_API_TOKEN;
 
-    // Cloudflare requires multipart form data
-    const form = new FormData();
-
-    form.append("prompt", prompt);
-    form.append("width", "1024");
-    form.append("height", "1024");
-
-    const controller = new AbortController();
-
-    const timeout = setTimeout(() => {
-      controller.abort();
-    }, 120000);
-
-    let upstream;
-
-    try {
-
-      upstream = await fetch(
-        `${CLOUDFLARE_API_URL}/${accountId}/ai/run/${MODEL}`,
-        {
-          method: "POST",
-
-          headers: {
-            "Authorization": `Bearer ${apiToken.trim()}`
-          },
-
-          body: form,
-          signal: controller.signal
-        }
-      );
-
-    } finally {
-      clearTimeout(timeout);
+    if (!accountId || !apiToken) {
+      return json({ error: "Image service is not configured" }, 500);
     }
 
-    // Read provider response
-    const result = await upstream.json().catch(() => ({}));
+    const body = await request.json();
 
-    if (!upstream.ok) {
+    const prompt =
+      typeof body.prompt === "string"
+        ? body.prompt.trim()
+        : "";
 
-      console.error(
-        "Cloudflare image request failed:",
-        upstream.status
-      );
-
-      return send(502, {
-        error: "Cloudflare could not generate the image.",
-        status: upstream.status
-      });
+    if (!prompt || prompt.length > 2000) {
+      return json({
+        error: "Enter a prompt between 1 and 2000 characters."
+      }, 400);
     }
 
-    // Extract generated image
-    const image = result.result?.image;
+    const width = Number(body.width || 1024);
+    const height = Number(body.height || 1024);
 
     if (
-      typeof image !== "string" ||
-      !image.length
+      !Number.isInteger(width) ||
+      !Number.isInteger(height) ||
+      width < 256 ||
+      width > 1920 ||
+      height < 256 ||
+      height > 1920
     ) {
-      console.error(
-        "Cloudflare returned no image."
-      );
-
-      return send(502, {
-        error: "The image provider returned no image."
-      });
+      return json({ error: "Invalid image dimensions." }, 400);
     }
 
-    return send(200, {
+    const form = new FormData();
+    form.append("prompt", prompt);
+    form.append("width", String(width));
+    form.append("height", String(height));
+
+    const response = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODEL}`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiToken}`
+        },
+        body: form
+      }
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Cloudflare image error:", response.status, errorText);
+
+      return json({
+        error: "Image generation failed. Please try again later."
+      }, 502);
+    }
+
+    const result = await response.json();
+
+    if (!result.success || !result.result?.image) {
+      return json({
+        error: "The image provider returned no image."
+      }, 502);
+    }
+
+    return json({
       success: true,
-      image: `data:image/png;base64,${image}`,
-      model: MODEL
+      image: result.result.image,
+      format: "base64"
     });
 
   } catch (error) {
+    console.error("Image function error:", error);
 
-    console.error(
-      "SENTRA image backend error:",
-      error.name
-    );
-
-    if (error.name === "AbortError") {
-      return send(504, {
-        error: "Image generation timed out. Please try again."
-      });
-    }
-
-    return send(502, {
-      error: "Unable to connect to the image generation service."
-    });
+    return json({
+      error: "An unexpected image-generation error occurred."
+    }, 500);
   }
 };
-
