@@ -3,7 +3,7 @@
   "id": "./",
   "name": "SENTRA AI",
   "short_name": "SENTRA",
-  "description": "Your intelligent AI assistant by SENTRA Technologies.",
+  "description": "Your intelligent AI assistant by AEQIRO Technologies.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -25,4 +25,3 @@
     }
   ]
 }
-
