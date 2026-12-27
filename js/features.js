@@ -1,5 +1,5 @@
 
-/* SENTRA AI V2 — Feature Workspace Definitions
+/* SENTRA AI V1 — Feature Workspace Definitions
    Developed by AEQIRO Technologies
 */
 
