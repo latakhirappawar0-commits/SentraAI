@@ -26,7 +26,7 @@ const GROQ_API_URL =
     "https://api.groq.com/openai/v1/chat/completions";
 
 const ALLOWED_ORIGIN =
-    "https://sentraai-poi1.netlify.app";
+    "https://sentr-ai.netlify.app";
 
 const MAX_BODY_SIZE = 6 * 1024 * 1024;
 const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
