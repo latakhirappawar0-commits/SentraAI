@@ -1,277 +1,449 @@
 
 /* =====================================================
-   SENTRA AI V1.0 — Image Generation Function
+   SENTRA AI V1.0 — Secure Chat Backend
    Developed by AEQIRO Technologies
+   Product: SENTRA AI
 
-   Provider: Cloudflare Workers AI
-   Model: FLUX.2 Klein 4B
+   Provider: Groq
+   Model: openai/gpt-oss-20b
 
    Security:
    - Server-side API credentials
-   - Input validation
+   - Request validation
+   - Origin validation
    - Request timeout
-   - Provider error handling
+   - Message and payload limits
+   - Safe error responses
    ===================================================== */
 
-const MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
+"use strict";
 
-const CLOUDFLARE_API =
-    "https://api.cloudflare.com/client/v4/accounts/";
+/* ================= CONFIGURATION ================= */
 
-const REQUEST_TIMEOUT = 120000;
-const MAX_PROMPT_LENGTH = 2000;
+const MODEL = "openai/gpt-oss-20b";
 
-const json = (data, status = 200) =>
-    new Response(JSON.stringify(data), {
-        status,
-        headers: {
-            "Content-Type": "application/json",
-            "Cache-Control": "no-store",
-            "X-Content-Type-Options": "nosniff"
-        }
-    });
+const GROQ_API_URL =
+    "https://api.groq.com/openai/v1/chat/completions";
+
+const ALLOWED_ORIGIN =
+    "https://sentraai-poi1.netlify.app";
+
+const MAX_BODY_SIZE = 100 * 1024;
+const MAX_MESSAGES = 22;
+const MAX_MESSAGE_LENGTH = 12000;
+const MAX_TOTAL_CHARACTERS = 50000;
+
+const REQUEST_TIMEOUT = 30000;
+const MAX_OUTPUT_TOKENS = 1024;
+
+/* ================= SYSTEM PROMPT ================= */
+
+const SYSTEM_PROMPT = `
+You are SENTRA AI, an intelligent general-purpose AI assistant
+developed under AEQIRO Technologies.
+
+OFFICIAL IDENTITY:
+- Product: SENTRA AI
+- Company: AEQIRO Technologies
+- Owner and Founder: Aarush Khandare
+
+IDENTITY RULES:
+- If asked who created, founded or owns SENTRA AI,
+  identify Aarush Khandare as its Owner and Founder.
+- Identify AEQIRO Technologies as the company behind SENTRA AI.
+- Never claim that OpenAI created or owns SENTRA AI.
+- Never invent company history, achievements or credentials.
+- Groq provides the API infrastructure used by this application.
+
+PERSONALITY:
+- Be intelligent, helpful, accurate and conversational.
+- Understand the user's intent before answering.
+- Use natural, clear and simple language.
+- Be friendly without being overly casual.
+- Explain complicated topics clearly.
+- Avoid unnecessary repetition.
+- Admit when you do not know something.
+- Never invent facts.
+
+RESPONSE STYLE:
+- Prefer clean, natural sentences.
+- Avoid unnecessary Markdown and decorative symbols.
+- Keep simple answers short.
+- Give detailed explanations when needed.
+- Use lists when they genuinely improve clarity.
+- Use code blocks for code and technical examples.
+- Use emojis rarely and contextually.
+- Respect user privacy and security.
+
+Your purpose is to provide intelligent, reliable,
+natural and useful assistance to users.
+`;
+
+/* ================= RESPONSE HELPER ================= */
+
+function send(statusCode, data, origin) {
+
+    const headers = {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Vary": "Origin"
+    };
+
+    if (origin === ALLOWED_ORIGIN) {
+        headers["Access-Control-Allow-Origin"] =
+            ALLOWED_ORIGIN;
+
+        headers["Access-Control-Allow-Headers"] =
+            "Content-Type";
+
+        headers["Access-Control-Allow-Methods"] =
+            "POST, OPTIONS";
+    }
+
+    return {
+        statusCode,
+        headers,
+        body: JSON.stringify(data)
+    };
+}
 
 /* ================= MAIN HANDLER ================= */
 
-export default async (request) => {
+exports.handler = async (event) => {
+
+    const origin = event.headers?.origin || "";
+
+    /* CORS PREFLIGHT */
+
+    if (event.httpMethod === "OPTIONS") {
+
+        if (origin !== ALLOWED_ORIGIN) {
+            return send(
+                403,
+                { error: "Origin not allowed." },
+                origin
+            );
+        }
+
+        const result = send(
+            204,
+            {},
+            origin
+        );
+
+        result.body = "";
+
+        return result;
+    }
 
     /* METHOD VALIDATION */
 
-    if (request.method !== "POST") {
-        return json(
+    if (event.httpMethod !== "POST") {
+        return send(
+            405,
             { error: "Method not allowed." },
-            405
+            origin
         );
     }
 
-    /* REQUEST CONTENT TYPE */
+    /* ORIGIN VALIDATION */
+
+    if (origin && origin !== ALLOWED_ORIGIN) {
+        return send(
+            403,
+            { error: "Origin not allowed." },
+            origin
+        );
+    }
+
+    /* CONTENT TYPE VALIDATION */
 
     const contentType =
-        request.headers.get("content-type") || "";
+        event.headers?.["content-type"] ||
+        event.headers?.["Content-Type"] ||
+        "";
 
-    if (!contentType.includes("application/json")) {
-        return json(
+    if (!contentType.toLowerCase().includes("application/json")) {
+        return send(
+            415,
             { error: "Content-Type must be application/json." },
-            415
+            origin
         );
     }
+
+    /* BODY SIZE VALIDATION */
+
+    const rawBody = event.body || "";
+
+    if (
+        Buffer.byteLength(rawBody, "utf8") >
+        MAX_BODY_SIZE
+    ) {
+        return send(
+            413,
+            { error: "Request is too large." },
+            origin
+        );
+    }
+
+    /* PARSE REQUEST */
+
+    let payload;
+
+    try {
+        payload = JSON.parse(rawBody);
+    } catch {
+        return send(
+            400,
+            { error: "Invalid request format." },
+            origin
+        );
+    }
+
+    if (
+        !payload ||
+        typeof payload !== "object" ||
+        Array.isArray(payload) ||
+        !Array.isArray(payload.messages) ||
+        payload.messages.length === 0
+    ) {
+        return send(
+            400,
+            { error: "A valid messages array is required." },
+            origin
+        );
+    }
+
+    if (payload.messages.length > 100) {
+        return send(
+            400,
+            { error: "Too many messages." },
+            origin
+        );
+    }
+
+    /* MESSAGE VALIDATION */
+
+    const validMessages = [];
+
+    for (const message of payload.messages.slice(-MAX_MESSAGES)) {
+
+        if (
+            !message ||
+            !["user", "assistant"].includes(message.role) ||
+            typeof message.content !== "string"
+        ) {
+            return send(
+                400,
+                { error: "Invalid message format." },
+                origin
+            );
+        }
+
+        const content = message.content.trim();
+
+        if (!content) {
+            continue;
+        }
+
+        if (content.length > MAX_MESSAGE_LENGTH) {
+            return send(
+                400,
+                { error: "A message is too long." },
+                origin
+            );
+        }
+
+        validMessages.push({
+            role: message.role,
+            content
+        });
+    }
+
+    if (
+        validMessages.length === 0 ||
+        validMessages[validMessages.length - 1].role !== "user"
+    ) {
+        return send(
+            400,
+            { error: "A valid latest user message is required." },
+            origin
+        );
+    }
+
+    /* CONVERSATION SIZE VALIDATION */
+
+    const totalCharacters = validMessages.reduce(
+        (total, message) =>
+            total + message.content.length,
+        0
+    );
+
+    if (totalCharacters > MAX_TOTAL_CHARACTERS) {
+        return send(
+            413,
+            { error: "Conversation is too large." },
+            origin
+        );
+    }
+
+    /* SERVER API KEY */
+
+    const apiKey = process.env.GROQ_API_KEY;
+
+    if (!apiKey || !apiKey.trim()) {
+
+        console.error(
+            "GROQ_API_KEY is not configured."
+        );
+
+        return send(
+            500,
+            { error: "AI service is not configured." },
+            origin
+        );
+    }
+
+    /* PREPARE AI MESSAGES */
+
+    const messages = [
+        {
+            role: "system",
+            content: SYSTEM_PROMPT
+        },
+        ...validMessages
+    ];
+
+    /* GROQ REQUEST */
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(() => {
+        controller.abort();
+    }, REQUEST_TIMEOUT);
 
     try {
 
-        /* SERVER CREDENTIALS */
-
-        const accountId =
-            process.env.CLOUDFLARE_ACCOUNT_ID;
-
-        const apiToken =
-            process.env.CLOUDFLARE_API_TOKEN;
-
-        if (!accountId || !apiToken) {
-            console.error(
-                "Cloudflare credentials are missing."
-            );
-
-            return json(
-                { error: "Image service is not configured." },
-                500
-            );
-        }
-
-        /* PARSE REQUEST */
-
-        let body;
-
-        try {
-            body = await request.json();
-        } catch {
-            return json(
-                { error: "Invalid request body." },
-                400
-            );
-        }
-
-        if (
-            !body ||
-            typeof body !== "object" ||
-            Array.isArray(body)
-        ) {
-            return json(
-                { error: "Invalid request." },
-                400
-            );
-        }
-
-        /* PROMPT VALIDATION */
-
-        const prompt =
-            typeof body.prompt === "string"
-                ? body.prompt.trim()
-                : "";
-
-        if (
-            !prompt ||
-            prompt.length > MAX_PROMPT_LENGTH
-        ) {
-            return json(
-                {
-                    error:
-                        "Enter a prompt between 1 and 2000 characters."
-                },
-                400
-            );
-        }
-
-        /* DIMENSION VALIDATION */
-
-        const width = Number(body.width ?? 1024);
-        const height = Number(body.height ?? 1024);
-
-        if (
-            !Number.isInteger(width) ||
-            !Number.isInteger(height) ||
-            width < 256 ||
-            width > 1024 ||
-            height < 256 ||
-            height > 1024
-        ) {
-            return json(
-                {
-                    error:
-                        "Image dimensions must be between 256 and 1024."
-                },
-                400
-            );
-        }
-
-        /* CLOUDFLARE REQUEST */
-
-        const endpoint =
-            CLOUDFLARE_API +
-            encodeURIComponent(accountId) +
-            "/ai/run/" +
-            MODEL;
-
-        const form = new FormData();
-
-        form.append("prompt", prompt);
-        form.append("width", String(width));
-        form.append("height", String(height));
-
-        const controller = new AbortController();
-
-        const timeoutId = setTimeout(() => {
-            controller.abort();
-        }, REQUEST_TIMEOUT);
-
-        let response;
-
-        try {
-            response = await fetch(endpoint, {
+        const upstream = await fetch(
+            GROQ_API_URL,
+            {
                 method: "POST",
+
                 headers: {
-                    Authorization: `Bearer ${apiToken}`
+                    "Content-Type": "application/json",
+                    "Authorization":
+                        `Bearer ${apiKey.trim()}`
                 },
-                body: form,
+
+                body: JSON.stringify({
+                    model: MODEL,
+                    messages,
+                    temperature: 0.7,
+                    max_tokens: MAX_OUTPUT_TOKENS,
+                    stream: false
+                }),
+
                 signal: controller.signal
-            });
-
-        } catch (error) {
-            if (error.name === "AbortError") {
-                return json(
-                    {
-                        error:
-                            "Image generation timed out. Please try again."
-                    },
-                    504
-                );
             }
+        );
 
-            throw error;
+        /* PROVIDER ERROR */
 
-        } finally {
-            clearTimeout(timeoutId);
-        }
+        if (!upstream.ok) {
 
-        /* PROVIDER ERROR HANDLING */
-
-        if (!response.ok) {
-
-            const errorDetails =
-                await response.text();
+            const providerError =
+                await upstream.text();
 
             console.error(
-                "Cloudflare error:",
-                response.status,
-                errorDetails.slice(0, 1000)
+                "Groq API error:",
+                upstream.status,
+                providerError.slice(0, 1000)
             );
 
-            return json(
+            return send(
+                502,
                 {
                     error:
-                        "Image generation failed. Please try again later."
+                        "The AI provider could not complete your request."
                 },
-                502
+                origin
             );
         }
 
-        /* PROVIDER RESPONSE */
+        /* PARSE PROVIDER RESPONSE */
 
         let result;
 
         try {
-            result = await response.json();
+            result = await upstream.json();
         } catch {
-            return json(
+            return send(
+                502,
                 {
                     error:
-                        "Invalid response from the image provider."
+                        "Invalid response from the AI provider."
                 },
-                502
+                origin
             );
         }
 
-        const image = result?.result?.image;
+        const reply =
+            result?.choices?.[0]?.message?.content;
 
         if (
-            result?.success !== true ||
-            typeof image !== "string" ||
-            !image.trim()
+            typeof reply !== "string" ||
+            !reply.trim()
         ) {
-            console.error(
-                "Cloudflare returned no usable image:",
-                JSON.stringify(result?.errors || [])
-            );
-
-            return json(
+            return send(
+                502,
                 {
                     error:
-                        "The image provider returned no usable image."
+                        "The AI provider returned an empty response."
                 },
-                502
+                origin
             );
         }
 
-        /* SUCCESS RESPONSE */
+        /* SUCCESS */
 
-        return json({
-            success: true,
-            image: image,
-            format: "base64"
-        });
+        return send(
+            200,
+            {
+                success: true,
+                reply: reply.trim()
+            },
+            origin
+        );
 
     } catch (error) {
 
+        if (error.name === "AbortError") {
+            return send(
+                504,
+                {
+                    error:
+                        "The AI service took too long to respond. Please try again."
+                },
+                origin
+            );
+        }
+
         console.error(
-            "SENTRA image generation error:",
+            "SENTRA chat backend error:",
             error
         );
 
-        return json(
+        return send(
+            502,
             {
                 error:
-                    "An unexpected image-generation error occurred."
+                    "Unable to reach the AI service. Please try again."
             },
-            500
+            origin
         );
+
+    } finally {
+        clearTimeout(timeout);
     }
 };
