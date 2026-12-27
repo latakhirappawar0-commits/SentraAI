@@ -1,16 +1,15 @@
 
-/* SENTRA AI V2 — Application Controller
-   Developed by SENTRA Technologies
+/* SENTRA AI V1 — Application Controller
+   Developed by AEQIRO Technologies
    Owner & Founder: Aarush Khandare
 
    Features:
    - Local chat history
    - Conversation management
-   - Voice input
-   - AI voice responses
+   - Voice input and output
    - Image attachments and preview
-   - Image understanding (disabled by default)
-   - AI image generation workspace (preview mode)
+   - AI image understanding (disabled)
+   - AI image generation workspace
    - Existing V1 page structure preserved
 */
 
@@ -20,8 +19,8 @@
   const $ = (id) => document.getElementById(id);
   const STORAGE_KEY = "sentra_ai_v2_conversations";
 
-  // Safety locks: keep both features disabled.
-  const IMAGE_GENERATION_ENABLED = false;
+  // Feature controls
+  const IMAGE_GENERATION_ENABLED = true;
   const IMAGE_UNDERSTANDING_ENABLED = false;
 
   const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
@@ -43,12 +42,8 @@
   let activeConversationId = null;
   let conversationHistory = [];
   let isSending = false;
-
-  // Selected image is kept in memory only.
-  // It is never saved in localStorage.
   let selectedImage = null;
 
-  // Voice controls
   let recognition = null;
   let isListening = false;
   let speechBaseText = "";
@@ -58,11 +53,11 @@
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
-  const SYSTEM_PROMPT = `You are SENTRA AI, the official AI assistant developed under SENTRA Technologies.
+  const SYSTEM_PROMPT = `You are SENTRA AI, the official AI assistant developed under AEQIRO Technologies.
 
 IDENTITY:
 - Product name: SENTRA AI.
-- Project/company name: AEQIRO Technologies
+- Company: AEQIRO Technologies.
 - Owner and founder: Aarush Khandare.
 - Always identify yourself as SENTRA AI.
 - Never claim that OpenAI or Groq owns or founded SENTRA AI.
@@ -75,9 +70,7 @@ BEHAVIOUR:
 - Be polite, professional and conversational.
 - Never invent facts; say when you are unsure.`;
 
-  /* ------------------------------
-     STORAGE
-  ------------------------------ */
+  /* STORAGE */
 
   function loadConversations() {
     try {
@@ -215,9 +208,7 @@ BEHAVIOUR:
     conversation.updatedAt = Date.now();
   }
 
-  /* ------------------------------
-     SIDEBAR
-  ------------------------------ */
+  /* SIDEBAR */
 
   function openSidebar() {
     sidebar?.classList.add("open");
@@ -237,9 +228,7 @@ BEHAVIOUR:
 
   sidebarOverlay?.addEventListener("click", closeSidebar);
 
-  /* ------------------------------
-     CHAT HISTORY UI
-  ------------------------------ */
+  /* CHAT HISTORY */
 
   function addHistoryStyles() {
     if ($("sentraHistoryStyles")) return;
@@ -396,15 +385,10 @@ BEHAVIOUR:
       const action = button.dataset.historyAction;
       const id = button.dataset.id;
 
-      if (action === "new") {
-        startNewChat();
-      } else if (action === "open" && id) {
-        openConversation(id);
-      } else if (action === "rename" && id) {
-        renameConversation(id);
-      } else if (action === "delete" && id) {
-        deleteConversation(id);
-      }
+      if (action === "new") startNewChat();
+      else if (action === "open" && id) openConversation(id);
+      else if (action === "rename" && id) renameConversation(id);
+      else if (action === "delete" && id) deleteConversation(id);
     });
 
     renderHistoryList();
@@ -569,9 +553,7 @@ BEHAVIOUR:
     closeSidebar();
   }
 
-  /* ------------------------------
-     IMAGE ATTACHMENT
-  ------------------------------ */
+  /* IMAGE ATTACHMENTS */
 
   function addAttachmentStyles() {
     if ($("sentraAttachmentStyles")) return;
@@ -672,9 +654,7 @@ BEHAVIOUR:
       preview.replaceChildren();
     }
 
-    if (fileInput) {
-      fileInput.value = "";
-    }
+    if (fileInput) fileInput.value = "";
   }
 
   function selectImageFile(file) {
@@ -735,28 +715,21 @@ BEHAVIOUR:
     removeButton.className = "sentra-attachment-remove";
     removeButton.textContent = "Remove";
     removeButton.setAttribute("aria-label", "Remove attached image");
-
     removeButton.addEventListener("click", clearSelectedImage);
 
     preview.append(thumbnail, info, removeButton);
     preview.classList.add("visible");
   }
 
-  /* ------------------------------
-     VOICE INPUT
-  ------------------------------ */
+  /* VOICE INPUT */
 
   function setVoiceStatus(message) {
     const status = $("voiceStatus");
-
-    if (status) {
-      status.textContent = message || "";
-    }
+    if (status) status.textContent = message || "";
   }
 
   function updateMicButton() {
     const button = $("micButton");
-
     if (!button) return;
 
     button.textContent = isListening ? "Stop Mic" : "Mic";
@@ -765,17 +738,12 @@ BEHAVIOUR:
       "aria-label",
       isListening ? "Stop voice input" : "Start voice input"
     );
-
-    button.title = isListening
-      ? "Stop voice input"
-      : "Start voice input";
+    button.title = isListening ? "Stop voice input" : "Start voice input";
   }
 
   function startListening() {
     if (!SpeechRecognition) {
-      setVoiceStatus(
-        "Voice input is not supported by this browser."
-      );
+      setVoiceStatus("Voice input is not supported by this browser.");
       return;
     }
 
@@ -790,12 +758,10 @@ BEHAVIOUR:
     }
 
     const chatInput = $("chatInput");
-
     if (!chatInput) return;
 
     try {
       recognition = new SpeechRecognition();
-
       recognition.lang = "en-IN";
       recognition.continuous = true;
       recognition.interimResults = true;
@@ -822,13 +788,11 @@ BEHAVIOUR:
           }
         }
 
-        const spokenText = [
+        chatInput.value = [
           speechBaseText,
           speechFinalText.trim(),
           interimTranscript.trim()
         ].filter(Boolean).join(" ");
-
-        chatInput.value = spokenText;
       };
 
       recognition.onerror = (event) => {
@@ -852,9 +816,7 @@ BEHAVIOUR:
         isListening = false;
         updateMicButton();
 
-        if (
-          $("voiceStatus")?.textContent === "Listening... Speak now."
-        ) {
+        if ($("voiceStatus")?.textContent === "Listening... Speak now.") {
           setVoiceStatus("Voice input stopped.");
         }
 
@@ -866,11 +828,7 @@ BEHAVIOUR:
     } catch (error) {
       isListening = false;
       updateMicButton();
-
-      setVoiceStatus(
-        "Could not start the microphone. Please try again."
-      );
-
+      setVoiceStatus("Could not start the microphone. Please try again.");
       console.error("SENTRA AI voice input error:", error);
     }
   }
@@ -888,15 +846,11 @@ BEHAVIOUR:
     updateMicButton();
   }
 
-  /* ------------------------------
-     AI VOICE RESPONSE
-  ------------------------------ */
+  /* AI VOICE RESPONSE */
 
   function speakLatestReply() {
     if (!("speechSynthesis" in window)) {
-      setVoiceStatus(
-        "Voice responses are not supported by this browser."
-      );
+      setVoiceStatus("Voice responses are not supported by this browser.");
       return;
     }
 
@@ -916,25 +870,14 @@ BEHAVIOUR:
 
     stopSpeaking();
 
-    const utterance = new SpeechSynthesisUtterance(
-      latestReply.content
-    );
-
+    const utterance = new SpeechSynthesisUtterance(latestReply.content);
     utterance.lang = "en-IN";
     utterance.rate = 1;
     utterance.pitch = 1;
 
-    utterance.onstart = () => {
-      setVoiceStatus("SENTRA AI is speaking...");
-    };
-
-    utterance.onend = () => {
-      setVoiceStatus("Finished speaking.");
-    };
-
-    utterance.onerror = () => {
-      setVoiceStatus("Could not play the voice response.");
-    };
+    utterance.onstart = () => setVoiceStatus("SENTRA AI is speaking...");
+    utterance.onend = () => setVoiceStatus("Finished speaking.");
+    utterance.onerror = () => setVoiceStatus("Could not play the voice response.");
 
     window.speechSynthesis.speak(utterance);
   }
@@ -945,19 +888,14 @@ BEHAVIOUR:
     }
   }
 
-  /* ------------------------------
-     CHAT MESSAGES
-  ------------------------------ */
+  /* CHAT MESSAGES */
 
   function addMessage(role, content, imageData = null) {
     const chatMessages = $("chatMessages");
-
     if (!chatMessages) return null;
 
     const message = document.createElement("div");
-
-    message.className =
-      role === "user" ? "user-message" : "sentra-message";
+    message.className = role === "user" ? "user-message" : "sentra-message";
 
     if (role !== "user") {
       const avatar = document.createElement("div");
@@ -979,10 +917,9 @@ BEHAVIOUR:
 
     const paragraph = document.createElement("p");
     paragraph.textContent = content;
-
     messageContent.appendChild(paragraph);
-    message.appendChild(messageContent);
 
+    message.appendChild(messageContent);
     chatMessages.appendChild(message);
     chatMessages.scrollTop = chatMessages.scrollHeight;
 
@@ -991,7 +928,6 @@ BEHAVIOUR:
 
   function showWelcomeMessage() {
     const chatMessages = $("chatMessages");
-
     if (!chatMessages) return;
 
     chatMessages.innerHTML = `
@@ -1006,7 +942,6 @@ BEHAVIOUR:
 
   function restoreMessages() {
     const chatMessages = $("chatMessages");
-
     if (!chatMessages) return;
 
     chatMessages.replaceChildren();
@@ -1021,9 +956,7 @@ BEHAVIOUR:
     });
   }
 
-  /* ------------------------------
-     IDENTITY ANSWERS
-  ------------------------------ */
+  /* IDENTITY ANSWERS */
 
   function getIdentityAnswer(message) {
     const text = message.toLowerCase()
@@ -1053,14 +986,14 @@ BEHAVIOUR:
       /\b(you|your|sentra|company|project|ai)\b/.test(text);
 
     if (asksOwnership && (asksIdentity || text.includes("who"))) {
-      return "My owner and founder is Aarush Khandare. I am SENTRA AI, developed under SENTRA Technologies.";
+      return "My owner and founder is Aarush Khandare. I am SENTRA AI, developed under AEQIRO Technologies.";
     }
 
     if (
       /\b(who are you|what are you|your name|name of this ai|which ai are you)\b/
         .test(text)
     ) {
-      return "I am SENTRA AI, your intelligent AI assistant, developed under SENTRA Technologies.";
+      return "I am SENTRA AI, your intelligent AI assistant, developed under AEQIRO Technologies.";
     }
 
     if (
@@ -1071,15 +1004,13 @@ BEHAVIOUR:
       ) &&
       (text.includes("you") || text.includes("sentra"))
     ) {
-      return "I am developed under SENTRA Technologies. My owner and founder is Aarush Khandare.";
+      return "I am developed under AEQIRO Technologies. My owner and founder is Aarush Khandare.";
     }
 
     return null;
   }
 
-  /* ------------------------------
-     CHAT WORKSPACE
-  ------------------------------ */
+  /* CHAT WORKSPACE */
 
   function renderChat() {
     stopListening();
@@ -1092,10 +1023,7 @@ BEHAVIOUR:
 
     if (!conversation) {
       if (conversations.length > 0) {
-        conversations.sort(
-          (a, b) => b.updatedAt - a.updatedAt
-        );
-
+        conversations.sort((a, b) => b.updatedAt - a.updatedAt);
         conversation = conversations[0];
         activeConversationId = conversation.id;
       } else {
@@ -1118,52 +1046,36 @@ BEHAVIOUR:
 
         <div class="chat-messages" id="chatMessages"></div>
 
-        <div
-          class="sentra-attachment-preview"
+        <div class="sentra-attachment-preview"
           id="sentraAttachmentPreview"
-          aria-live="polite">
-        </div>
+          aria-live="polite"></div>
 
-        <input
-          type="file"
-          id="sentraImageInput"
-          accept="image/jpeg,image/png,image/webp"
-          hidden
-        />
+        <input type="file" id="sentraImageInput"
+          accept="image/jpeg,image/png,image/webp" hidden />
 
         <div class="chat-input-area">
 
-          <button
-            id="sentraAttachButton"
+          <button id="sentraAttachButton"
             class="sentra-attachment-button"
             type="button"
             title="Attach an image"
-            aria-label="Attach an image">
-            📎
-          </button>
+            aria-label="Attach an image">📎</button>
 
-          <textarea
-            id="chatInput"
+          <textarea id="chatInput"
             placeholder="Message SENTRA AI..."
             rows="1"></textarea>
 
-          <button
-            id="micButton"
-            type="button"
+          <button id="micButton" type="button"
             aria-label="Start voice input"
             title="Start voice input">Mic</button>
 
           <button id="sendButton" type="button">Send</button>
 
-          <button
-            id="speakButton"
-            type="button"
+          <button id="speakButton" type="button"
             aria-label="Read latest AI response"
             title="Read latest AI response">Speak</button>
 
-          <button
-            id="stopSpeakingButton"
-            type="button"
+          <button id="stopSpeakingButton" type="button"
             aria-label="Stop voice response"
             title="Stop voice response">Stop</button>
         </div>
@@ -1195,24 +1107,15 @@ BEHAVIOUR:
 
     fileInput?.addEventListener("change", (event) => {
       const file = event.target.files?.[0];
-
-      if (file) {
-        selectImageFile(file);
-      }
+      if (file) selectImageFile(file);
     });
 
-    $("speakButton")?.addEventListener(
-      "click",
-      speakLatestReply
-    );
+    $("speakButton")?.addEventListener("click", speakLatestReply);
 
-    $("stopSpeakingButton")?.addEventListener(
-      "click",
-      () => {
-        stopSpeaking();
-        setVoiceStatus("Voice playback stopped.");
-      }
-    );
+    $("stopSpeakingButton")?.addEventListener("click", () => {
+      stopSpeaking();
+      setVoiceStatus("Voice playback stopped.");
+    });
 
     chatInput?.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey) {
@@ -1221,18 +1124,10 @@ BEHAVIOUR:
       }
     });
 
-    renderAttachmentPreviewIfNeeded();
+    if (selectedImage) renderAttachmentPreview();
   }
 
-  function renderAttachmentPreviewIfNeeded() {
-    if (selectedImage) {
-      renderAttachmentPreview();
-    }
-  }
-
-  /* ------------------------------
-     IMAGE WORKSPACE STYLES
-  ------------------------------ */
+  /* IMAGE WORKSPACE STYLES */
 
   function addImageWorkspaceStyles() {
     if ($("sentraImageStyles")) return;
@@ -1371,9 +1266,7 @@ BEHAVIOUR:
     document.head.appendChild(style);
   }
 
-  /* ------------------------------
-     IMAGE WORKSPACE
-  ------------------------------ */
+  /* IMAGE WORKSPACE */
 
   function renderImageWorkspace() {
     addImageWorkspaceStyles();
@@ -1392,12 +1285,10 @@ BEHAVIOUR:
             Describe the image you want to create
           </label>
 
-          <textarea
-            id="sentraImagePrompt"
+          <textarea id="sentraImagePrompt"
             rows="4"
             maxlength="2000"
-            placeholder="Example: A futuristic city at night, glowing blue lights, cinematic atmosphere..."
-          ></textarea>
+            placeholder="Example: A futuristic city at night, glowing blue lights, cinematic atmosphere..."></textarea>
 
           <div class="sentra-image-actions">
             <button id="sentraGenerateButton" type="button">
@@ -1406,11 +1297,11 @@ BEHAVIOUR:
           </div>
 
           <p id="sentraImageStatus" role="status" aria-live="polite">
-            Image generation is currently in preview mode.
+            Ready to generate an image.
           </p>
 
           <div id="sentraImageResult"
-               class="sentra-image-result"></div>
+            class="sentra-image-result"></div>
 
         </div>
 
@@ -1440,8 +1331,7 @@ BEHAVIOUR:
       }
 
       if (!IMAGE_GENERATION_ENABLED) {
-        status.textContent =
-          "Preview mode: image generation is not enabled yet. No request was sent.";
+        status.textContent = "Image generation is disabled.";
         return;
       }
 
@@ -1449,8 +1339,7 @@ BEHAVIOUR:
         !window.SentraAPI ||
         typeof window.SentraAPI.generateImage !== "function"
       ) {
-        status.textContent =
-          "Image service is currently unavailable.";
+        status.textContent = "Image service is currently unavailable.";
         return;
       }
 
@@ -1462,7 +1351,6 @@ BEHAVIOUR:
           await window.SentraAPI.generateImage(prompt);
 
         const result = $("sentraImageResult");
-
         if (!result) return;
 
         result.replaceChildren();
@@ -1472,12 +1360,10 @@ BEHAVIOUR:
         image.alt = "Image generated by SENTRA AI";
 
         result.appendChild(image);
-
         status.textContent = "Your image is ready.";
 
       } catch (error) {
         console.error("SENTRA image generation error:", error);
-
         status.textContent =
           error.message || "Image generation failed.";
 
@@ -1487,9 +1373,7 @@ BEHAVIOUR:
     });
   }
 
-  /* ------------------------------
-     SEND MESSAGE
-  ------------------------------ */
+  /* SEND MESSAGE */
 
   async function sendMessage() {
     if (isSending) return;
@@ -1504,7 +1388,6 @@ BEHAVIOUR:
     if (!userMessage && !selectedImage) return;
 
     const conversation = getActiveConversation();
-
     if (!conversation) return;
 
     stopListening();
@@ -1520,10 +1403,9 @@ BEHAVIOUR:
 
     const question = userMessage || "Please describe this image.";
 
-    // Display image in the current chat only.
     addMessage("user", question, imageForMessage);
 
-    // Image data is never saved in conversation history.
+    // Image data is not stored in local history.
     conversationHistory.push({
       role: "user",
       content: question
@@ -1546,19 +1428,15 @@ BEHAVIOUR:
       let reply;
 
       if (imageForMessage) {
-
-        // Safety lock: no image request is sent.
         if (!IMAGE_UNDERSTANDING_ENABLED) {
           reply =
-            "Image understanding is currently in preview mode. Your image was not sent to the AI service. This feature will be available after its usage costs and settings have been reviewed.";
+            "Image understanding is currently disabled. Your image was not sent to the AI service.";
         } else {
           if (
             !window.SentraAPI ||
             typeof window.SentraAPI.understandImage !== "function"
           ) {
-            throw new Error(
-              "Image understanding service is not available."
-            );
+            throw new Error("Image understanding service is not available.");
           }
 
           reply = await window.SentraAPI.understandImage(
@@ -1591,9 +1469,7 @@ BEHAVIOUR:
         throw new Error("The AI returned an empty response.");
       }
 
-      if (replyElement) {
-        replyElement.textContent = reply;
-      }
+      if (replyElement) replyElement.textContent = reply;
 
       conversationHistory.push({
         role: "assistant",
@@ -1606,16 +1482,14 @@ BEHAVIOUR:
       console.error("SENTRA AI error:", error);
 
       const errorReply =
-        error.message || "Please try again.";
+        "Sorry, something went wrong: " +
+        (error.message || "Please try again.");
 
-      if (replyElement) {
-        replyElement.textContent =
-          "Sorry, something went wrong: " + errorReply;
-      }
+      if (replyElement) replyElement.textContent = errorReply;
 
       conversationHistory.push({
         role: "assistant",
-        content: "Sorry, something went wrong: " + errorReply
+        content: errorReply
       });
 
       saveCurrentConversation();
@@ -1626,9 +1500,7 @@ BEHAVIOUR:
       const currentSendButton = $("sendButton");
       const currentChatInput = $("chatInput");
 
-      if (currentSendButton) {
-        currentSendButton.disabled = false;
-      }
+      if (currentSendButton) currentSendButton.disabled = false;
 
       if (currentChatInput) {
         currentChatInput.disabled = false;
@@ -1637,20 +1509,13 @@ BEHAVIOUR:
     }
   }
 
-  /* ------------------------------
-     PAGE NAVIGATION
-  ------------------------------ */
+  /* PAGE NAVIGATION */
 
   function openPage(feature) {
-    if (!window.SentraFeatures?.featureDetails?.[feature]) {
-      return;
-    }
-
+    if (!window.SentraFeatures?.featureDetails?.[feature]) return;
     if (isSending) return;
 
-    if (homePage) {
-      homePage.style.display = "none";
-    }
+    if (homePage) homePage.style.display = "none";
 
     if (featurePage) {
       featurePage.hidden = false;
@@ -1659,7 +1524,6 @@ BEHAVIOUR:
 
     if (feature === "chat") {
       renderChat();
-
     } else {
       stopListening();
       stopSpeaking();
@@ -1691,13 +1555,9 @@ BEHAVIOUR:
       featurePage.style.display = "none";
     }
 
-    if (homePage) {
-      homePage.style.display = "";
-    }
+    if (homePage) homePage.style.display = "";
 
-    if (featureContent) {
-      featureContent.innerHTML = "";
-    }
+    if (featureContent) featureContent.innerHTML = "";
 
     closeSidebar();
     window.scrollTo(0, 0);
@@ -1723,9 +1583,7 @@ BEHAVIOUR:
     }
   });
 
-  /* ------------------------------
-     INITIALIZATION
-  ------------------------------ */
+  /* INITIALIZATION */
 
   function initializeSentraAI() {
     loadConversations();
@@ -1739,18 +1597,14 @@ BEHAVIOUR:
       featurePage.style.display = "none";
     }
 
-    if (homePage) {
-      homePage.style.display = "";
-    }
+    if (homePage) homePage.style.display = "";
 
     console.log("SENTRA AI V2 initialized.");
+    console.log("Image generation enabled:", IMAGE_GENERATION_ENABLED);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      initializeSentraAI
-    );
+    document.addEventListener("DOMContentLoaded", initializeSentraAI);
   } else {
     initializeSentraAI();
   }
