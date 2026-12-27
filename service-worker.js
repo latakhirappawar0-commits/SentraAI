@@ -1,11 +1,12 @@
 
-/* SENTRA AI V1.0 — Service Worker
+/* =========================================
+   SENTRA AI V1.0 — Service Worker
    Developed by AEQIRO Technologies
-*/
+========================================= */
 
 "use strict";
 
-const CACHE_NAME = "sentra-ai-v1-1";
+const CACHE_NAME = "sentra-ai-v1-2";
 
 const CORE_FILES = [
   "./",
@@ -34,10 +35,10 @@ self.addEventListener("install", event => {
     (async () => {
       const cache = await caches.open(CACHE_NAME);
 
-      // Required application files.
+      // Cache required application files.
       await cache.addAll(CORE_FILES);
 
-      // Optional assets must not block installation.
+      // Cache optional assets without blocking installation.
       await Promise.all(
         OPTIONAL_FILES.map(async file => {
           try {
@@ -77,14 +78,15 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
 
+  // Handle GET requests only.
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
 
-  // Only handle this website.
+  // Only handle requests from this website.
   if (url.origin !== self.location.origin) return;
 
-  // Never cache backend API requests.
+  // Never cache Netlify backend functions.
   if (url.pathname.startsWith("/.netlify/functions/")) {
     return;
   }
@@ -95,7 +97,10 @@ self.addEventListener("fetch", event => {
         const response = await fetch(request);
 
         // Cache successful same-origin responses.
-        if (response.ok && response.type === "basic") {
+        if (
+          response.ok &&
+          response.type === "basic"
+        ) {
           const cache = await caches.open(CACHE_NAME);
 
           await cache.put(
@@ -107,6 +112,7 @@ self.addEventListener("fetch", event => {
         return response;
 
       } catch (error) {
+        // Try the cached version.
         const cachedResponse = await caches.match(request);
 
         if (cachedResponse) {
@@ -123,7 +129,9 @@ self.addEventListener("fetch", event => {
         }
 
         return new Response(
-          "You are offline. Please reconnect and try again.",
+          request.mode === "navigate"
+            ? "SENTRA AI is currently unavailable offline. Please reconnect."
+            : "Resource unavailable offline.",
           {
             status: 503,
             headers: {
