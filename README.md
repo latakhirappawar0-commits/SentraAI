@@ -3,13 +3,13 @@
 Next Generation AI Assistant.
 
 ## Release Date
-1 January 2027
+10 January 2027
 
 ## Project
 SENTRA Technologies
 
 ## Version
-2.0.0
+1.0.0
 
 ## Planned Features
 - Improved AI intelligence
