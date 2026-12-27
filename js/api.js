@@ -1,7 +1,7 @@
 
-/* SENTRA AI V2 — Secure API Client
-   Developed by SENTRA Technologies
-   Owner & Founder: Aarush Khandare
+/* SENTRA AI V1 — Secure API Client
+   Developed by AEQIRO Technologies
+   Product: SENTRA AI
 
    Features:
    - AI chat
@@ -21,7 +21,6 @@
     const UNDERSTAND_IMAGE_ENDPOINT =
         "/.netlify/functions/understand-image";
 
-    // Shared response handler
     async function handleResponse(response) {
         let data;
 
@@ -40,7 +39,6 @@
         return data;
     }
 
-    // Normal AI chat
     async function sendMessage(messages) {
         if (!Array.isArray(messages) || messages.length === 0) {
             throw new Error("Please enter a message.");
@@ -51,9 +49,7 @@
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-                messages: messages
-            })
+            body: JSON.stringify({ messages })
         });
 
         const data = await handleResponse(response);
@@ -65,12 +61,8 @@
         return data.reply;
     }
 
-    // AI image generation
-    async function generateImage(prompt) {
-        if (
-            typeof prompt !== "string" ||
-            !prompt.trim()
-        ) {
+    async function generateImage(prompt, options = {}) {
+        if (typeof prompt !== "string" || !prompt.trim()) {
             throw new Error("Please enter an image description.");
         }
 
@@ -80,23 +72,30 @@
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                prompt: prompt.trim()
+                prompt: prompt.trim(),
+                width: options.width || 1024,
+                height: options.height || 1024
             })
         });
 
         const data = await handleResponse(response);
 
-        if (
-            typeof data.image !== "string" ||
-            !data.image.startsWith("data:image/")
-        ) {
+        if (typeof data.image !== "string" || !data.image.trim()) {
             throw new Error("The server returned an invalid image.");
         }
 
-        return data.image;
+        // Accept either a complete data URL or raw base64.
+        if (data.image.startsWith("data:image/")) {
+            return data.image;
+        }
+
+        if (data.format === "base64") {
+            return "data:image/png;base64," + data.image;
+        }
+
+        throw new Error("Unsupported image format returned by server.");
     }
 
-    // AI image understanding
     async function understandImage(image, question) {
         if (
             typeof image !== "string" ||
@@ -105,26 +104,20 @@
             throw new Error("Please select a valid image.");
         }
 
-        if (
-            typeof question !== "string" ||
-            !question.trim()
-        ) {
+        if (typeof question !== "string" || !question.trim()) {
             throw new Error("Please enter a question about the image.");
         }
 
-        const response = await fetch(
-            UNDERSTAND_IMAGE_ENDPOINT,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    image: image,
-                    question: question.trim()
-                })
-            }
-        );
+        const response = await fetch(UNDERSTAND_IMAGE_ENDPOINT, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                image,
+                question: question.trim()
+            })
+        });
 
         const data = await handleResponse(response);
 
@@ -135,7 +128,6 @@
         return data.reply;
     }
 
-    // Public SENTRA API
     window.SentraAPI = {
         sendMessage,
         generateImage,
