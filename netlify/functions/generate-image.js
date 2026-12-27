@@ -12,18 +12,32 @@ const json = (data, status = 200) =>
 
 export default async (request) => {
   if (request.method !== "POST") {
-    return json({ error: "Method not allowed" }, 405);
+    return json({ error: "Method not allowed." }, 405);
   }
 
   try {
+    // Read server-side credentials.
     const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
     const apiToken = process.env.CLOUDFLARE_API_TOKEN;
 
     if (!accountId || !apiToken) {
-      return json({ error: "Image service is not configured" }, 500);
+      return json({
+        error: "Image service is not configured."
+      }, 500);
     }
 
-    const body = await request.json();
+    // Parse request.
+    let body;
+
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: "Invalid request body." }, 400);
+    }
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return json({ error: "Invalid request." }, 400);
+    }
 
     const prompt =
       typeof body.prompt === "string"
@@ -36,8 +50,9 @@ export default async (request) => {
       }, 400);
     }
 
-    const width = Number(body.width || 1024);
-    const height = Number(body.height || 1024);
+    // Validate dimensions supported by this model.
+    const width = Number(body.width ?? 1024);
+    const height = Number(body.height ?? 1024);
 
     if (
       !Number.isInteger(width) ||
@@ -47,45 +62,76 @@ export default async (request) => {
       height < 256 ||
       height > 1920
     ) {
-      return json({ error: "Invalid image dimensions." }, 400);
+      return json({
+        error: "Image dimensions must be between 256 and 1920."
+      }, 400);
     }
 
+    // FLUX.2 Klein 4B requires multipart form data.
     const form = new FormData();
+
     form.append("prompt", prompt);
     form.append("width", String(width));
     form.append("height", String(height));
 
-    const response = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODEL}`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiToken}`
-        },
-        body: form
-      }
-    );
+    const endpoint =
+      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${MODEL}`;
 
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiToken}`
+      },
+      body: form
+    });
+
+    // Handle Cloudflare errors.
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Cloudflare image error:", response.status, errorText);
+      const errorDetails = await response.text();
+
+      console.error(
+        "Cloudflare image generation failed:",
+        response.status,
+        errorDetails.slice(0, 1500)
+      );
 
       return json({
         error: "Image generation failed. Please try again later."
       }, 502);
     }
 
-    const result = await response.json();
+    // Parse provider response.
+    let result;
 
-    if (!result.success || !result.result?.image) {
+    try {
+      result = await response.json();
+    } catch {
+      return json({
+        error: "Invalid response from the image provider."
+      }, 502);
+    }
+
+    const image = result?.result?.image;
+
+    if (
+      result?.success !== true ||
+      typeof image !== "string" ||
+      image.length === 0
+    ) {
+      console.error(
+        "Cloudflare returned no usable image:",
+        JSON.stringify(result?.errors || [])
+      );
+
       return json({
         error: "The image provider returned no image."
       }, 502);
     }
 
+    // Return Base64 for js/api.js.
     return json({
       success: true,
-      image: result.result.image,
+      image,
       format: "base64"
     });
 
