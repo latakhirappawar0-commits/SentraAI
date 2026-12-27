@@ -3,39 +3,23 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="theme-color" content="#030817">
-
-    <meta name="description"
-          content="SENTRA AI - Your intelligent AI assistant by AEQIRO Technologies.">
+    <meta name="description" content="SENTRA AI - Your intelligent AI assistant by AEQIRO Technologies.">
 
     <meta name="mobile-web-app-capable" content="yes">
-
     <meta name="apple-mobile-web-app-capable" content="yes">
-
-    <meta name="apple-mobile-web-app-status-bar-style"
-          content="black-translucent">
-
-    <meta name="apple-mobile-web-app-title"
-          content="SENTRA AI">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SENTRA AI">
 
     <title>SENTRA AI | Version 1.0</title>
 
-    <!-- PWA Manifest -->
     <link rel="manifest" href="./manifest.json">
 
-    <!-- App Icons -->
-    <link rel="icon"
-          type="image/png"
-          href="assets/logo/logo.png">
+    <link rel="icon" type="image/png" href="assets/logo/logo.png">
+    <link rel="apple-touch-icon" href="assets/logo/logo.png">
 
-    <link rel="apple-touch-icon"
-          href="assets/logo/logo.png">
-
-    <!-- Stylesheets -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/responsive.css">
 </head>
@@ -44,10 +28,9 @@
 
 <div class="app-container">
 
-    <!-- Sidebar Overlay -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    <!-- Sidebar -->
+    <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
 
         <div class="brand">
@@ -60,7 +43,6 @@
             <span>✥</span>
         </div>
 
-        <!-- Navigation -->
         <nav class="sidebar-navigation">
 
             <a href="#" class="nav-item active" data-page="home">
@@ -100,7 +82,6 @@
 
         </nav>
 
-        <!-- Account Section -->
         <div class="account-section">
 
             <div class="account-profile">
@@ -113,6 +94,7 @@
                 </div>
 
                 <button class="account-menu"
+                        type="button"
                         aria-label="Account menu">
                     ⋮
                 </button>
@@ -123,14 +105,14 @@
 
     </aside>
 
-    <!-- Main Content -->
+    <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <!-- Top Navigation -->
         <header class="top-navigation">
 
             <button class="menu-toggle"
                     id="menuToggle"
+                    type="button"
                     aria-label="Open menu"
                     aria-controls="sidebar"
                     aria-expanded="false">
@@ -153,20 +135,17 @@
 
         </header>
 
-        <!-- Workspace -->
+        <!-- WORKSPACE -->
         <section class="workspace">
 
-            <!-- Home Page -->
+            <!-- HOME -->
             <section class="home-page" id="homePage">
 
                 <div class="ai-reactor">
-
                     <img src="assets/images/sentra-reactor.png"
                          alt="SENTRA AI Reactor">
-
                 </div>
 
-                <!-- Quick Actions -->
                 <section class="quick-actions">
 
                     <h1>Quick Action!</h1>
@@ -174,6 +153,7 @@
                     <div class="action-grid">
 
                         <button class="action-card"
+                                type="button"
                                 data-page="chat">
 
                             <span class="action-title">
@@ -187,6 +167,7 @@
                         </button>
 
                         <button class="action-card"
+                                type="button"
                                 data-page="image">
 
                             <span class="action-title">
@@ -200,6 +181,7 @@
                         </button>
 
                         <button class="action-card"
+                                type="button"
                                 data-page="code">
 
                             <span class="action-title">
@@ -213,6 +195,7 @@
                         </button>
 
                         <button class="action-card"
+                                type="button"
                                 data-page="study">
 
                             <span class="action-title">
@@ -231,17 +214,101 @@
 
             </section>
 
-            <!-- Feature Page -->
+            <!-- FEATURE PAGE -->
             <section class="feature-page"
                      id="featurePage"
                      hidden>
 
-                <button class="back-home" id="backHome">
+                <button class="back-home"
+                        id="backHome"
+                        type="button">
                     ← Back to Home
                 </button>
 
-                <div class="feature-content"
-                     id="featureContent"></div>
+                <div class="feature-content" id="featureContent">
+
+                    <!-- CHAT WORKSPACE -->
+                    <section id="chatWorkspace" class="chat-feature">
+
+                        <div class="chat-header">
+                            <h2>SENTRA AI</h2>
+                            <p>Your intelligent AI assistant</p>
+                        </div>
+
+                        <div class="chat-workspace"
+                             role="log"
+                             aria-live="polite"
+                             aria-label="Chat messages">
+
+                        </div>
+
+                        <div id="imagePreview"></div>
+
+                        <div class="chat-input-area">
+
+                            <input type="file"
+                                   id="imageInput"
+                                   accept="image/jpeg,image/png,image/webp"
+                                   hidden>
+
+                            <button type="button"
+                                    id="attachImageButton"
+                                    aria-label="Attach image">
+                                +
+                            </button>
+
+                            <textarea id="messageInput"
+                                      placeholder="Message SENTRA AI..."
+                                      rows="1"></textarea>
+
+                            <button type="button"
+                                    id="voiceButton"
+                                    aria-label="Voice input">
+                                🎙
+                            </button>
+
+                            <button type="button"
+                                    id="sendButton">
+                                Send
+                            </button>
+
+                        </div>
+
+                    </section>
+
+                    <!-- IMAGE GENERATION WORKSPACE -->
+                    <section id="imageWorkspace"
+                             class="image-feature"
+                             hidden>
+
+                        <div class="image-header">
+                            <h2>VYREON Image Studio</h2>
+                            <p>Create images from your imagination.</p>
+                        </div>
+
+                        <div class="image-prompt-area">
+
+                            <textarea id="imagePrompt"
+                                      rows="4"
+                                      maxlength="2000"
+                                      placeholder="Describe the image you want to create..."></textarea>
+
+                            <button type="button"
+                                    id="generateImageButton">
+                                Generate Image
+                            </button>
+
+                        </div>
+
+                        <div id="imageOutput"
+                             class="image-output"
+                             aria-live="polite">
+
+                        </div>
+
+                    </section>
+
+                </div>
 
             </section>
 
@@ -251,12 +318,12 @@
 
 </div>
 
-<!-- Application JavaScript -->
+<!-- APPLICATION SCRIPTS -->
 <script src="js/features.js"></script>
 <script src="js/api.js"></script>
 <script src="js/app.js"></script>
 
-<!-- PWA Service Worker -->
+<!-- SERVICE WORKER -->
 <script>
 (function () {
     "use strict";
@@ -265,25 +332,23 @@
 
         window.addEventListener("load", function () {
 
-            navigator.serviceWorker.register(
-                "./service-worker.js"
-            )
-            .then(function (registration) {
+            navigator.serviceWorker.register("./service-worker.js")
+                .then(function (registration) {
 
-                console.log(
-                    "SENTRA AI V1 Service Worker registered:",
-                    registration.scope
-                );
+                    console.log(
+                        "SENTRA AI V1.0 Service Worker registered:",
+                        registration.scope
+                    );
 
-            })
-            .catch(function (error) {
+                })
+                .catch(function (error) {
 
-                console.error(
-                    "SENTRA AI Service Worker registration failed:",
-                    error
-                );
+                    console.error(
+                        "Service Worker registration failed:",
+                        error
+                    );
 
-            });
+                });
 
         });
 
