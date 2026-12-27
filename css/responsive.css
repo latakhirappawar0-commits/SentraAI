@@ -102,3 +102,48 @@
     display: none;
   }
 }
+
+/* SENTRA AI V1.0 - Final responsive fixes */
+
+img {
+    max-width: 100%;
+}
+
+button,
+input,
+textarea {
+    touch-action: manipulation;
+}
+
+.feature-content,
+.chat-workspace {
+    min-width: 0;
+}
+
+.chat-workspace {
+    min-height: 0;
+}
+
+@media (max-width: 600px) {
+    .workspace {
+        overflow-x: hidden;
+    }
+
+    .feature-content {
+        padding: 16px;
+    }
+
+    .chat-workspace {
+        height: calc(100dvh - 105px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
