@@ -1,8 +1,8 @@
 
 /**
- * SENTRA AI V2
- * Developed by SENTRA Technologies
- * Owner & Founder: Aarush Khandare
+ * SENTRA AI V1
+ * Developed by AEQIRO Technologies
+ * Product: SENTRA AI
  *
  * Secure Netlify Serverless Chat Backend
  */
@@ -19,22 +19,24 @@ const MAX_BODY_SIZE = 100 * 1024;
 const MAX_MESSAGES = 22;
 const MAX_MESSAGE_LENGTH = 12000;
 const MAX_TOTAL_CHARACTERS = 50000;
+const REQUEST_TIMEOUT = 30000;
 
 const SYSTEM_PROMPT = `
 You are SENTRA AI, an intelligent general-purpose AI assistant
-developed by SENTRA Technologies.
+developed under AEQIRO Technologies.
 
 OFFICIAL IDENTITY:
 - Product: SENTRA AI
-- Company: SENTRA Technologies
+- Company: AEQIRO Technologies
 - Owner and Founder: Aarush Khandare
 
 IDENTITY RULES:
 - If asked who created, founded or owns SENTRA AI,
   identify Aarush Khandare as its Owner and Founder.
-- Identify SENTRA Technologies as the company behind the product.
+- Identify AEQIRO Technologies as the company behind SENTRA AI.
 - Never claim that OpenAI created or owns SENTRA AI.
 - Never invent company history, achievements or credentials.
+- Groq provides the API infrastructure used by this application.
 
 PERSONALITY:
 - Be intelligent, helpful, accurate and conversational.
@@ -81,6 +83,7 @@ exports.handler = async (event) => {
     body: JSON.stringify(data)
   });
 
+  // Handle browser preflight.
   if (event.httpMethod === "OPTIONS") {
     if (origin !== ALLOWED_ORIGIN) {
       return send(403, {
@@ -95,22 +98,25 @@ exports.handler = async (event) => {
     };
   }
 
+  // Only POST is supported.
   if (event.httpMethod !== "POST") {
     return send(405, {
       error: "Method not allowed."
     });
   }
 
+  // Browser-origin check.
+  // This is not a replacement for authentication or rate limiting.
   if (origin && origin !== ALLOWED_ORIGIN) {
     return send(403, {
       error: "Origin not allowed."
     });
   }
 
-  // Check request size before parsing.
-  const body = event.body || "";
+  // Check request size.
+  const rawBody = event.body || "";
 
-  if (Buffer.byteLength(body, "utf8") > MAX_BODY_SIZE) {
+  if (Buffer.byteLength(rawBody, "utf8") > MAX_BODY_SIZE) {
     return send(413, {
       error: "Request is too large."
     });
@@ -120,7 +126,7 @@ exports.handler = async (event) => {
   let payload;
 
   try {
-    payload = JSON.parse(body);
+    payload = JSON.parse(rawBody);
   } catch {
     return send(400, {
       error: "Invalid request format."
@@ -129,11 +135,13 @@ exports.handler = async (event) => {
 
   if (
     !payload ||
+    typeof payload !== "object" ||
+    Array.isArray(payload) ||
     !Array.isArray(payload.messages) ||
     payload.messages.length === 0
   ) {
     return send(400, {
-      error: "A messages array is required."
+      error: "A valid messages array is required."
     });
   }
 
@@ -143,7 +151,7 @@ exports.handler = async (event) => {
     });
   }
 
-  // Validate and retain only supported messages.
+  // Validate messages.
   const validMessages = [];
 
   for (const message of payload.messages.slice(-MAX_MESSAGES)) {
@@ -152,7 +160,9 @@ exports.handler = async (event) => {
       !["user", "assistant"].includes(message.role) ||
       typeof message.content !== "string"
     ) {
-      continue;
+      return send(400, {
+        error: "Invalid message format."
+      });
     }
 
     const content = message.content.trim();
@@ -177,6 +187,7 @@ exports.handler = async (event) => {
     });
   }
 
+  // Check total conversation size.
   const totalCharacters = validMessages.reduce(
     (total, message) => total + message.content.length,
     0
@@ -188,9 +199,12 @@ exports.handler = async (event) => {
     });
   }
 
+  // Read Groq API key securely from Netlify environment.
   const apiKey = process.env.GROQ_API_KEY;
 
   if (!apiKey || !apiKey.trim()) {
+    console.error("GROQ_API_KEY is not configured.");
+
     return send(500, {
       error: "AI service is not configured."
     });
@@ -208,7 +222,7 @@ exports.handler = async (event) => {
 
   const timeout = setTimeout(() => {
     controller.abort();
-  }, 30000);
+  }, REQUEST_TIMEOUT);
 
   try {
     const upstream = await fetch(GROQ_API_URL, {
@@ -228,15 +242,30 @@ exports.handler = async (event) => {
     });
 
     if (!upstream.ok) {
+      const providerError = await upstream.text();
+
+      console.error(
+        "Groq API error:",
+        upstream.status,
+        providerError.slice(0, 1000)
+      );
+
       return send(502, {
         error: "The AI provider could not complete your request."
       });
     }
 
-    const result = await upstream.json();
+    let result;
 
-    const reply =
-      result.choices?.[0]?.message?.content;
+    try {
+      result = await upstream.json();
+    } catch {
+      return send(502, {
+        error: "Invalid response from the AI provider."
+      });
+    }
+
+    const reply = result?.choices?.[0]?.message?.content;
 
     if (
       typeof reply !== "string" ||
@@ -257,6 +286,8 @@ exports.handler = async (event) => {
         error: "The AI service took too long to respond. Please try again."
       });
     }
+
+    console.error("Chat backend error:", error);
 
     return send(502, {
       error: "Unable to reach the AI service. Please try again."
