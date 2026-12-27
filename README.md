@@ -1,4 +1,4 @@
-# SENTRA AI V2.0
+# SENTRA AI V1.0
 
 Next Generation AI Assistant.
 
