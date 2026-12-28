@@ -3,19 +3,7 @@
    SENTRA AI V1.0 — Secure API Client
    Developed by AEQIRO Technologies
    Product: SENTRA AI
-
-   Features:
-   - AI chat
-   - AI image generation
-   - AI image understanding
-
-   Security:
-   - No API keys stored in frontend.
-   - Requests handled through Netlify Functions.
-   - Request timeouts.
-   - Input validation.
-   - Response validation.
-   ===================================================== */
+===================================================== */
 
 (function () {
     "use strict";
@@ -40,19 +28,24 @@
 
     /* ================= REQUEST HANDLER ================= */
 
-    async function request(endpoint, payload, timeout = REQUEST_TIMEOUT) {
+    async function request(
+        endpoint,
+        payload,
+        timeout = REQUEST_TIMEOUT
+    ) {
         const controller = new AbortController();
 
-        const timeoutId = setTimeout(() => {
-            controller.abort();
-        }, timeout);
+        const timeoutId = setTimeout(
+            () => controller.abort(),
+            timeout
+        );
 
         try {
             const response = await fetch(endpoint, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "Accept": "application/json"
+                    "Accept": "application/json, image/*"
                 },
                 body: JSON.stringify(payload),
                 signal: controller.signal
@@ -83,6 +76,38 @@
     /* ================= RESPONSE HANDLER ================= */
 
     async function handleResponse(response) {
+        const contentType =
+            response.headers.get("content-type") || "";
+
+        if (!response.ok) {
+            let message = "Something went wrong. Please try again.";
+
+            try {
+                const data = await response.json();
+
+                if (typeof data.error === "string") {
+                    message = data.error;
+                }
+            } catch {
+                // Keep the default error.
+            }
+
+            throw new Error(message);
+        }
+
+        // Binary image response
+        if (contentType.startsWith("image/")) {
+            const blob = await response.blob();
+
+            if (!blob.size) {
+                throw new Error("The server returned an empty image.");
+            }
+
+            return {
+                image: await blobToDataURL(blob)
+            };
+        }
+
         let data;
 
         try {
@@ -93,22 +118,24 @@
             );
         }
 
-        if (!response.ok) {
-            const errorMessage =
-                typeof data.error === "string"
-                    ? data.error
-                    : "Something went wrong. Please try again.";
-
-            throw new Error(errorMessage);
-        }
-
         if (!data || typeof data !== "object") {
-            throw new Error(
-                "Invalid server response."
-            );
+            throw new Error("Invalid server response.");
         }
 
         return data;
+    }
+
+    function blobToDataURL(blob) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(
+                new Error("Unable to read generated image.")
+            );
+
+            reader.readAsDataURL(blob);
+        });
     }
 
     /* ================= CHAT VALIDATION ================= */
@@ -118,9 +145,7 @@
             !Array.isArray(messages) ||
             messages.length === 0
         ) {
-            throw new Error(
-                "Please enter a message."
-            );
+            throw new Error("Please enter a message.");
         }
 
         if (messages.length > MAX_CHAT_MESSAGES) {
@@ -171,9 +196,7 @@
 
         const data = await request(
             CHAT_ENDPOINT,
-            {
-                messages: validMessages
-            }
+            { messages: validMessages }
         );
 
         if (
@@ -230,8 +253,7 @@
                 prompt: cleanPrompt,
                 width,
                 height
-            },
-            REQUEST_TIMEOUT
+            }
         );
 
         if (
@@ -248,12 +270,12 @@
         }
 
         if (data.format === "base64") {
-            return (
-                "data:image/" +
-                (data.mimeType === "image/jpeg" ? "jpeg" : "png") +
-                ";base64," +
-                data.image
-            );
+            const mime =
+                data.mimeType === "image/jpeg"
+                    ? "jpeg"
+                    : "png";
+
+            return `data:image/${mime};base64,${data.image}`;
         }
 
         throw new Error(
@@ -268,15 +290,11 @@
             typeof image !== "string" ||
             !image.startsWith("data:image/")
         ) {
-            throw new Error(
-                "Please select a valid image."
-            );
+            throw new Error("Please select a valid image.");
         }
 
         if (image.length > MAX_IMAGE_DATA_LENGTH) {
-            throw new Error(
-                "Image is too large to process."
-            );
+            throw new Error("Image is too large to process.");
         }
 
         if (
