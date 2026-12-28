@@ -1,192 +1,188 @@
 
 "use strict";
 
-const MODEL = "qwen/qwen3.8-27b";
-const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
+const MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
 const ALLOWED_ORIGIN = "https://sentr-ai.netlify.app";
-
-const MAX_BODY_SIZE = 6 * 1024 * 1024;
-const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
-const REQUEST_TIMEOUT = 30000;
-
-function headers(origin = ALLOWED_ORIGIN) {
-  return {
-    "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Content-Type": "application/json",
-    "Vary": "Origin"
-  };
-}
-
-function response(statusCode, data, origin = ALLOWED_ORIGIN) {
-  return {
-    statusCode,
-    headers: headers(origin),
-    body: JSON.stringify(data)
-  };
-}
+const MAX_PROMPT_LENGTH = 2000;
+const REQUEST_TIMEOUT = 120000;
 
 exports.handler = async (event) => {
-  const origin = event.headers?.origin || event.headers?.Origin;
+  const origin = event.headers?.origin || "";
+
+  const headers = {
+    "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin"
+  };
+
+  if (event.httpMethod === "OPTIONS") {
+    return { statusCode: 204, headers };
+  }
 
   if (origin !== ALLOWED_ORIGIN) {
     return {
       statusCode: 403,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ error: "Origin not allowed" })
+      headers,
+      body: JSON.stringify({ error: "Origin not allowed." })
     };
   }
 
-  if (event.httpMethod === "OPTIONS") {
-    return { statusCode: 204, headers: headers(origin), body: "" };
-  }
-
   if (event.httpMethod !== "POST") {
-    return response(405, { error: "Method not allowed" }, origin);
+    return {
+      statusCode: 405,
+      headers,
+      body: JSON.stringify({ error: "Method not allowed." })
+    };
   }
 
-  if (!event.headers?.["content-type"]?.includes("application/json")) {
-    return response(415, { error: "Content-Type must be application/json" }, origin);
-  }
+  const token = process.env.CLOUDFLARE_API_TOKEN;
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
 
-  if (
-    !event.body ||
-    Buffer.byteLength(event.body, "utf8") > MAX_BODY_SIZE
-  ) {
-    return response(413, { error: "Request body too large" }, origin);
-  }
-
-  if (process.env.SENTRA_IMAGE_UNDERSTANDING_ENABLED !== "true") {
-    return response(503, {
-      error: "Image understanding is currently disabled"
-    }, origin);
-  }
-
-  const apiKey = process.env.GROQ_API_KEY;
-
-  if (!apiKey) {
-    return response(500, { error: "Image service is not configured" }, origin);
-  }
-
-  let body;
-
-  try {
-    body = JSON.parse(event.body);
-  } catch {
-    return response(400, { error: "Invalid JSON body" }, origin);
-  }
-
-  const { image, question } = body;
-
-  if (typeof image !== "string" || typeof question !== "string" || !question.trim()) {
-    return response(400, { error: "Image and question are required" }, origin);
-  }
-
-  const match = image.match(
-    /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/
-  );
-
-  if (!match) {
-    return response(400, { error: "Unsupported image format" }, origin);
-  }
-
-  const imageBuffer = Buffer.from(match[2], "base64");
-
-  if (
-    imageBuffer.length === 0 ||
-    imageBuffer.length > MAX_IMAGE_SIZE ||
-    imageBuffer.toString("base64") !== match[2]
-  ) {
-    return response(400, { error: "Invalid or oversized image" }, origin);
-  }
-
-  const signatures = {
-    png: "89504e470d0a1a0a",
-    jpeg: "ffd8ff",
-    webp: "52494646"
-  };
-
-  const signature = imageBuffer.subarray(
-    0,
-    match[1] === "png" ? 8 : 3
-  ).toString("hex");
-
-  if (
-    match[1] === "png" && signature !== signatures.png ||
-    match[1] === "jpeg" && signature !== signatures.jpeg ||
-    match[1] === "webp" &&
-      (signature !== signatures.webp ||
-       imageBuffer.subarray(8, 12).toString() !== "WEBP")
-  ) {
-    return response(400, { error: "Image data is invalid" }, origin);
-  }
-
-  if (question.length > 2000) {
-    return response(400, { error: "Question is too long" }, origin);
-  }
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
-
-  try {
-    const upstream = await fetch(GROQ_API_URL, {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
-      },
+  if (!token || !accountId) {
+    return {
+      statusCode: 500,
+      headers,
       body: JSON.stringify({
-        model: MODEL,
-        messages: [
-          {
-            role: "user",
-            content: [
-              { type: "text", text: question.trim() },
-              {
-                type: "image_url",
-                image_url: { url: image }
-              }
-            ]
-          }
-        ],
-        max_tokens: 1024
-      }),
-      signal: controller.signal
-    });
+        error: "Image generation is not configured."
+      })
+    };
+  }
 
-    const data = await upstream.json();
+  try {
+    const body = JSON.parse(event.body || "{}");
+    const prompt =
+      typeof body.prompt === "string" ? body.prompt.trim() : "";
 
-    if (!upstream.ok) {
-      console.error("Groq image understanding error:", data);
-      return response(502, { error: "Image provider request failed" }, origin);
+    if (!prompt || prompt.length > MAX_PROMPT_LENGTH) {
+      return {
+        statusCode: 400,
+        headers,
+        body: JSON.stringify({
+          error: "Enter a prompt of up to 2000 characters."
+        })
+      };
     }
 
-    const reply = data.choices?.[0]?.message?.content;
+    const width = Number(body.width) || 1024;
+    const height = Number(body.height) || 1024;
 
-    if (typeof reply !== "string" || !reply.trim()) {
-      return response(502, { error: "AI returned an empty response" }, origin);
+    if (
+      !Number.isInteger(width) ||
+      !Number.isInteger(height) ||
+      width < 256 ||
+      width > 1920 ||
+      height < 256 ||
+      height > 1920
+    ) {
+      return {
+        statusCode: 400,
+        headers,
+        body: JSON.stringify({
+          error: "Invalid image dimensions."
+        })
+      };
     }
 
-    return response(200, {
-      success: true,
-      reply: reply.trim()
-    }, origin);
+    const form = new FormData();
+    form.append("prompt", prompt);
+    form.append("width", String(width));
+    form.append("height", String(height));
 
-  } catch (error) {
-    console.error("Image understanding error:", error);
-
-    return response(
-      error.name === "AbortError" ? 504 : 500,
-      {
-        error: error.name === "AbortError"
-          ? "Image request timed out"
-          : "Unable to understand image"
-      },
-      origin
+    const controller = new AbortController();
+    const timeout = setTimeout(
+      () => controller.abort(),
+      REQUEST_TIMEOUT
     );
 
-  } finally {
-    clearTimeout(timeout);
+    let response;
+
+    try {
+      response = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODEL}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`
+          },
+          body: form,
+          signal: controller.signal
+        }
+      );
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    const contentType = response.headers.get("content-type") || "";
+
+    if (!response.ok) {
+      const errorText = await response.text();
+
+      console.error("Cloudflare generation error:", errorText);
+
+      return {
+        statusCode: 502,
+        headers,
+        body: JSON.stringify({
+          error: "The image provider could not generate your image."
+        })
+      };
+    }
+
+    // Cloudflare image responses may be returned as binary data.
+    if (contentType.startsWith("image/")) {
+      const imageBuffer = Buffer.from(await response.arrayBuffer());
+
+      return {
+        statusCode: 200,
+        headers: {
+          ...headers,
+          "Content-Type": contentType
+        },
+        isBase64Encoded: true,
+        body: imageBuffer.toString("base64")
+      };
+    }
+
+    // Handle a JSON response containing a base64 image.
+    const result = await response.json();
+    const image = result?.result?.image;
+
+    if (typeof image === "string" && image.length > 0) {
+      return {
+        statusCode: 200,
+        headers: {
+          ...headers,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          success: true,
+          image
+        })
+      };
+    }
+
+    console.error("Unexpected Cloudflare response format.");
+
+    return {
+      statusCode: 502,
+      headers,
+      body: JSON.stringify({
+        error: "Unexpected image response from the provider."
+      })
+    };
+
+  } catch (error) {
+    console.error("Image generation error:", error);
+
+    return {
+      statusCode: error.name === "AbortError" ? 504 : 500,
+      headers,
+      body: JSON.stringify({
+        error: error.name === "AbortError"
+          ? "Image generation timed out."
+          : "Image generation failed."
+      })
+    };
   }
 };
