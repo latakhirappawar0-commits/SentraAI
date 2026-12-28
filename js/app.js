@@ -1,19 +1,17 @@
 
-/* =========================================
-   SENTRA AI V1.0 — Application Controller
+/* =====================================================
+   SENTRA AI V2 — Application Controller
    Developed by AEQIRO Technologies
    Owner & Founder: Aarush Khandare
-========================================= */
+===================================================== */
 
 (function () {
   "use strict";
 
   const $ = (id) => document.getElementById(id);
 
-  // Preserve existing conversations.
   const STORAGE_KEY = "sentra_ai_v2_conversations";
 
-  // Feature controls
   const IMAGE_GENERATION_ENABLED = true;
   const IMAGE_UNDERSTANDING_ENABLED = true;
 
@@ -48,6 +46,26 @@
   const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
+
+  /* =========================================
+     NAVIGATION STATE
+  ========================================= */
+
+  function updateActiveNavigation(page) {
+    document
+      .querySelectorAll(".nav-item[data-page], .mobile-nav-item[data-page]")
+      .forEach((item) => {
+        const active = item.dataset.page === page;
+
+        item.classList.toggle("active", active);
+
+        if (active) {
+          item.setAttribute("aria-current", "page");
+        } else {
+          item.removeAttribute("aria-current");
+        }
+      });
+  }
 
   /* =========================================
      STORAGE
@@ -200,11 +218,17 @@
   function openSidebar() {
     sidebar?.classList.add("open");
     sidebarOverlay?.classList.add("show");
+
+    menuToggle?.setAttribute("aria-expanded", "true");
+    menuToggle?.setAttribute("aria-label", "Close navigation");
   }
 
   function closeSidebar() {
     sidebar?.classList.remove("open");
     sidebarOverlay?.classList.remove("show");
+
+    menuToggle?.setAttribute("aria-expanded", "false");
+    menuToggle?.setAttribute("aria-label", "Open navigation");
   }
 
   menuToggle?.addEventListener("click", () => {
@@ -444,10 +468,7 @@
       renameButton.dataset.id = conversation.id;
       renameButton.textContent = "✎";
       renameButton.title = "Rename conversation";
-      renameButton.setAttribute(
-        "aria-label",
-        "Rename conversation"
-      );
+      renameButton.setAttribute("aria-label", "Rename conversation");
 
       const deleteButton = document.createElement("button");
       deleteButton.type = "button";
@@ -456,10 +477,7 @@
       deleteButton.dataset.id = conversation.id;
       deleteButton.textContent = "×";
       deleteButton.title = "Delete conversation";
-      deleteButton.setAttribute(
-        "aria-label",
-        "Delete conversation"
-      );
+      deleteButton.setAttribute("aria-label", "Delete conversation");
 
       item.append(openButton, renameButton, deleteButton);
       list.appendChild(item);
@@ -481,7 +499,8 @@
     conversationHistory = conversation.messages;
 
     saveConversations();
-    renderChat();
+
+    openPage("chat");
     closeSidebar();
   }
 
@@ -548,7 +567,9 @@
         createConversation();
       }
 
-      renderChat();
+      if (featurePage && !featurePage.hidden) {
+        renderChat();
+      }
     }
 
     saveConversations();
@@ -563,7 +584,7 @@
     clearSelectedImage();
 
     createConversation();
-    renderChat();
+    openPage("chat");
     closeSidebar();
   }
 
@@ -730,15 +751,9 @@
     removeButton.type = "button";
     removeButton.className = "sentra-attachment-remove";
     removeButton.textContent = "Remove";
-    removeButton.setAttribute(
-      "aria-label",
-      "Remove attached image"
-    );
+    removeButton.setAttribute("aria-label", "Remove attached image");
 
-    removeButton.addEventListener(
-      "click",
-      clearSelectedImage
-    );
+    removeButton.addEventListener("click", clearSelectedImage);
 
     preview.append(thumbnail, info, removeButton);
     preview.classList.add("visible");
@@ -1569,7 +1584,6 @@
 
     addMessage("user", question, imageForMessage);
 
-    // Image data is not saved in local history.
     conversationHistory.push({
       role: "user",
       content: question
@@ -1629,11 +1643,6 @@
             );
           }
 
-          /*
-           * IMPORTANT:
-           * api.js accepts only user and assistant roles.
-           * The backend already supplies its system prompt.
-           */
           reply = await window.SentraAPI.sendMessage(
             conversationHistory.slice(-20)
           );
@@ -1663,10 +1672,6 @@
     } catch (error) {
       console.error("SENTRA AI error:", error);
 
-      /*
-       * Display the error, but do not save it as
-       * a genuine assistant response in chat history.
-       */
       if (replyElement) {
         replyElement.textContent =
           "Request failed: " +
@@ -1708,8 +1713,10 @@
 
     if (featurePage) {
       featurePage.hidden = false;
-      featurePage.style.display = "block";
+      featurePage.style.display = "";
     }
+
+    updateActiveNavigation(feature);
 
     if (feature === "chat") {
       renderChat();
@@ -1722,7 +1729,7 @@
       if (feature === "image") {
         renderImageWorkspace();
 
-      } else {
+      } else if (featureContent) {
         window.SentraFeatures.renderPlaceholder(
           feature,
           featureContent
@@ -1754,27 +1761,47 @@
       featureContent.replaceChildren();
     }
 
+    updateActiveNavigation("home");
+
     closeSidebar();
     window.scrollTo(0, 0);
   }
 
   backHome?.addEventListener("click", showHome);
 
+  /* =========================================
+     ALL NAVIGATION BUTTONS
+  ========================================= */
+
   document.addEventListener("click", (event) => {
-    const action = event.target.closest(
-      ".action-card[data-page], .nav-item[data-page]"
-    );
+    const target = event.target;
+
+    if (!(target instanceof Element)) return;
+
+    const action = target.closest("[data-page]");
 
     if (!action) return;
 
-    event.preventDefault();
-
     const feature = action.dataset.page;
+
+    if (!feature) return;
+
+    event.preventDefault();
 
     if (feature === "home") {
       showHome();
-    } else if (feature) {
+    } else {
       openPage(feature);
+    }
+  });
+
+  /* =========================================
+     KEYBOARD SUPPORT
+  ========================================= */
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeSidebar();
     }
   });
 
@@ -1789,6 +1816,7 @@
     renderHistoryList();
 
     closeSidebar();
+    updateActiveNavigation("home");
 
     if (featurePage) {
       featurePage.hidden = true;
@@ -1799,7 +1827,7 @@
       homePage.style.display = "";
     }
 
-    console.log("SENTRA AI V1.0 initialized.");
+    console.log("SENTRA AI V2 initialized.");
 
     console.log(
       "Image generation enabled:",
