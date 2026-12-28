@@ -1,71 +1,99 @@
 
 "use strict";
 
+/* =====================================================
+   SENTRA AI V1.0 — Image Generation Function
+   Developed by AEQIRO Technologies
+   Provider: Cloudflare Workers AI
+   Model: FLUX.2 Klein 4B
+===================================================== */
+
 const MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
+
 const ALLOWED_ORIGIN = "https://sentr-ai.netlify.app";
+
 const MAX_PROMPT_LENGTH = 2000;
 const REQUEST_TIMEOUT = 120000;
 
+const HEADERS = {
+  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+  "Vary": "Origin"
+};
+
+/* ================= RESPONSE HELPER ================= */
+
+function jsonResponse(statusCode, data) {
+  return {
+    statusCode,
+    headers: HEADERS,
+    body: JSON.stringify(data)
+  };
+}
+
+/* ================= MAIN HANDLER ================= */
+
 exports.handler = async (event) => {
+
   const origin = event.headers?.origin || "";
 
-  const headers = {
-    "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
-    "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Vary": "Origin"
-  };
-
+  // CORS preflight
   if (event.httpMethod === "OPTIONS") {
-    return { statusCode: 204, headers };
+    return {
+      statusCode: 204,
+      headers: HEADERS,
+      body: ""
+    };
   }
 
+  // Origin validation
   if (origin !== ALLOWED_ORIGIN) {
-    return {
-      statusCode: 403,
-      headers,
-      body: JSON.stringify({ error: "Origin not allowed." })
-    };
+    return jsonResponse(403, {
+      error: "Origin not allowed."
+    });
   }
 
+  // Method validation
   if (event.httpMethod !== "POST") {
-    return {
-      statusCode: 405,
-      headers,
-      body: JSON.stringify({ error: "Method not allowed." })
-    };
+    return jsonResponse(405, {
+      error: "Method not allowed."
+    });
   }
 
+  // Environment configuration
   const token = process.env.CLOUDFLARE_API_TOKEN;
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
 
   if (!token || !accountId) {
-    return {
-      statusCode: 500,
-      headers,
-      body: JSON.stringify({
-        error: "Image generation is not configured."
-      })
-    };
+    return jsonResponse(500, {
+      error: "Image generation is not configured."
+    });
   }
 
+  let controller;
+  let timeoutId;
+
   try {
+
+    /* ================= INPUT VALIDATION ================= */
+
     const body = JSON.parse(event.body || "{}");
+
     const prompt =
-      typeof body.prompt === "string" ? body.prompt.trim() : "";
+      typeof body.prompt === "string"
+        ? body.prompt.trim()
+        : "";
 
     if (!prompt || prompt.length > MAX_PROMPT_LENGTH) {
-      return {
-        statusCode: 400,
-        headers,
-        body: JSON.stringify({
-          error: "Enter a prompt of up to 2000 characters."
-        })
-      };
+      return jsonResponse(400, {
+        error: "Enter a prompt of up to 2000 characters."
+      });
     }
 
-    const width = Number(body.width) || 1024;
-    const height = Number(body.height) || 1024;
+    const width = Number(body.width || 1024);
+    const height = Number(body.height || 1024);
 
     if (
       !Number.isInteger(width) ||
@@ -75,68 +103,76 @@ exports.handler = async (event) => {
       height < 256 ||
       height > 1920
     ) {
-      return {
-        statusCode: 400,
-        headers,
-        body: JSON.stringify({
-          error: "Invalid image dimensions."
-        })
-      };
+      return jsonResponse(400, {
+        error: "Invalid image dimensions."
+      });
     }
 
+    /* ================= CLOUDFLARE REQUEST ================= */
+
     const form = new FormData();
+
     form.append("prompt", prompt);
     form.append("width", String(width));
     form.append("height", String(height));
 
-    const controller = new AbortController();
-    const timeout = setTimeout(
-      () => controller.abort(),
-      REQUEST_TIMEOUT
-    );
+    controller = new AbortController();
 
-    let response;
+    timeoutId = setTimeout(() => {
+      controller.abort();
+    }, REQUEST_TIMEOUT);
 
-    try {
-      response = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODEL}`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`
-          },
-          body: form,
-          signal: controller.signal
-        }
-      );
-    } finally {
-      clearTimeout(timeout);
-    }
+    const apiUrl =
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODEL}`;
 
-    const contentType = response.headers.get("content-type") || "";
+    const response = await fetch(apiUrl, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      body: form,
+      signal: controller.signal
+    });
+
+    /* ================= PROVIDER ERROR ================= */
 
     if (!response.ok) {
+
       const errorText = await response.text();
 
-      console.error("Cloudflare generation error:", errorText);
+      console.error(
+        "Cloudflare generation error:",
+        response.status,
+        errorText.slice(0, 2000)
+      );
 
-      return {
-        statusCode: 502,
-        headers,
-        body: JSON.stringify({
-          error: "The image provider could not generate your image."
-        })
-      };
+      return jsonResponse(502, {
+        error: "The image provider could not generate your image."
+      });
     }
 
-    // Cloudflare image responses may be returned as binary data.
-    if (contentType.startsWith("image/")) {
-      const imageBuffer = Buffer.from(await response.arrayBuffer());
+    const contentType =
+      response.headers.get("content-type") || "";
 
+    /* ================= BINARY IMAGE RESPONSE ================= */
+
+    if (contentType.toLowerCase().startsWith("image/")) {
+
+      const imageBuffer = Buffer.from(
+        await response.arrayBuffer()
+      );
+
+      if (!imageBuffer.length) {
+        return jsonResponse(502, {
+          error: "The image provider returned an empty image."
+        });
+      }
+
+      // Netlify requires Base64 encoding for binary responses.
       return {
         statusCode: 200,
         headers: {
-          ...headers,
+          ...HEADERS,
           "Content-Type": contentType
         },
         isBase64Encoded: true,
@@ -144,45 +180,66 @@ exports.handler = async (event) => {
       };
     }
 
-    // Handle a JSON response containing a base64 image.
-    const result = await response.json();
-    const image = result?.result?.image;
+    /* ================= JSON IMAGE RESPONSE ================= */
 
-    if (typeof image === "string" && image.length > 0) {
-      return {
-        statusCode: 200,
-        headers: {
-          ...headers,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          success: true,
-          image
-        })
-      };
+    let result;
+
+    try {
+      result = await response.json();
+    } catch {
+      return jsonResponse(502, {
+        error: "Invalid response from the image provider."
+      });
     }
 
-    console.error("Unexpected Cloudflare response format.");
+    const image = result?.result?.image;
 
-    return {
-      statusCode: 502,
-      headers,
-      body: JSON.stringify({
-        error: "Unexpected image response from the provider."
-      })
-    };
+    if (
+      typeof image === "string" &&
+      image.trim().length > 0
+    ) {
+      return jsonResponse(200, {
+        success: true,
+        image: image.trim()
+      });
+    }
+
+    console.error(
+      "Unexpected Cloudflare response format."
+    );
+
+    return jsonResponse(502, {
+      error: "Unexpected image response from the provider."
+    });
 
   } catch (error) {
-    console.error("Image generation error:", error);
 
-    return {
-      statusCode: error.name === "AbortError" ? 504 : 500,
-      headers,
-      body: JSON.stringify({
-        error: error.name === "AbortError"
-          ? "Image generation timed out."
-          : "Image generation failed."
-      })
-    };
+    console.error(
+      "Image generation error:",
+      error
+    );
+
+    if (error.name === "AbortError") {
+      return jsonResponse(504, {
+        error: "Image generation timed out. Please try again."
+      });
+    }
+
+    if (error instanceof SyntaxError) {
+      return jsonResponse(400, {
+        error: "Invalid request data."
+      });
+    }
+
+    return jsonResponse(500, {
+      error: "Image generation failed. Please try again."
+    });
+
+  } finally {
+
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+    }
+
   }
 };
