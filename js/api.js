@@ -3,6 +3,18 @@
    SENTRA AI V1.0 — Secure API Client
    Developed by AEQIRO Technologies
    Product: SENTRA AI
+
+   Features:
+   - AI chat
+   - AI image generation
+   - AI image understanding
+
+   Security:
+   - No API keys stored in frontend.
+   - Requests handled through Netlify Functions.
+   - Request timeouts.
+   - Input validation.
+   - Response validation.
 ===================================================== */
 
 (function () {
@@ -80,7 +92,8 @@
             response.headers.get("content-type") || "";
 
         if (!response.ok) {
-            let message = "Something went wrong. Please try again.";
+            let message =
+                "Something went wrong. Please try again.";
 
             try {
                 const data = await response.json();
@@ -89,18 +102,20 @@
                     message = data.error;
                 }
             } catch {
-                // Keep the default error.
+                // Use default error.
             }
 
             throw new Error(message);
         }
 
-        // Binary image response
+        // Handle binary image responses.
         if (contentType.startsWith("image/")) {
             const blob = await response.blob();
 
             if (!blob.size) {
-                throw new Error("The server returned an empty image.");
+                throw new Error(
+                    "The server returned an empty image."
+                );
             }
 
             return {
@@ -119,20 +134,31 @@
         }
 
         if (!data || typeof data !== "object") {
-            throw new Error("Invalid server response.");
+            throw new Error(
+                "Invalid server response."
+            );
         }
 
         return data;
     }
 
+    /* ================= BLOB TO DATA URL ================= */
+
     function blobToDataURL(blob) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
 
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = () => reject(
-                new Error("Unable to read generated image.")
-            );
+            reader.onload = () => {
+                resolve(reader.result);
+            };
+
+            reader.onerror = () => {
+                reject(
+                    new Error(
+                        "Unable to read generated image."
+                    )
+                );
+            };
 
             reader.readAsDataURL(blob);
         });
@@ -145,7 +171,9 @@
             !Array.isArray(messages) ||
             messages.length === 0
         ) {
-            throw new Error("Please enter a message.");
+            throw new Error(
+                "Please enter a message."
+            );
         }
 
         if (messages.length > MAX_CHAT_MESSAGES) {
@@ -192,11 +220,14 @@
     /* ================= AI CHAT ================= */
 
     async function sendMessage(messages) {
-        const validMessages = validateMessages(messages);
+        const validMessages =
+            validateMessages(messages);
 
         const data = await request(
             CHAT_ENDPOINT,
-            { messages: validMessages }
+            {
+                messages: validMessages
+            }
         );
 
         if (
@@ -253,7 +284,8 @@
                 prompt: cleanPrompt,
                 width,
                 height
-            }
+            },
+            REQUEST_TIMEOUT
         );
 
         if (
@@ -265,17 +297,18 @@
             );
         }
 
-        if (data.image.startsWith("data:image/")) {
-            return data.image;
+        const image = data.image.trim();
+
+        // Complete image data URL.
+        if (image.startsWith("data:image/")) {
+            return image;
         }
 
-        if (data.format === "base64") {
-            const mime =
-                data.mimeType === "image/jpeg"
-                    ? "jpeg"
-                    : "png";
-
-            return `data:image/${mime};base64,${data.image}`;
+        // Raw Base64 image.
+        if (/^[A-Za-z0-9+/]+={0,2}$/.test(image)) {
+            return (
+                "data:image/png;base64," + image
+            );
         }
 
         throw new Error(
@@ -290,11 +323,15 @@
             typeof image !== "string" ||
             !image.startsWith("data:image/")
         ) {
-            throw new Error("Please select a valid image.");
+            throw new Error(
+                "Please select a valid image."
+            );
         }
 
         if (image.length > MAX_IMAGE_DATA_LENGTH) {
-            throw new Error("Image is too large to process.");
+            throw new Error(
+                "Image is too large to process."
+            );
         }
 
         if (
@@ -340,6 +377,8 @@
         understandImage
     });
 
-    console.log("SENTRA API V1.0 initialized.");
+    console.log(
+        "SENTRA API V1.0 initialized."
+    );
 
 })();
