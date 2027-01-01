@@ -34,26 +34,22 @@
     <aside class="sidebar" id="sidebar">
 
         <div class="brand">
-            <img
-                src="assets/logo/logo.png"
-                class="brand-logo"
-                alt="SENTRA AI Logo"
-            >
-            <span class="brand-name">SENTRA AI</span>
+            <img src="assets/logo/logo.png"
+                 class="brand-logo"
+                 alt="SENTRA AI Logo">
+
+            <span class="brand-name">SENTRA <span>AI</span></span>
         </div>
 
         <div class="sidebar-divider"></div>
 
-        <!-- MAIN NAVIGATION -->
         <nav class="sidebar-navigation">
 
-            <div class="sidebar-section-label">
-                WORKSPACE
-            </div>
+            <div class="sidebar-section-label">MAIN MENU</div>
 
             <a href="#" class="nav-item active" data-page="home">
                 <span class="nav-icon">⌂</span>
-                <span>Dashboard</span>
+                <span>Home</span>
             </a>
 
             <a href="#" class="nav-item" data-page="chat">
@@ -63,8 +59,15 @@
 
             <a href="#" class="nav-item" data-page="image">
                 <span class="nav-icon">▧</span>
-                <span>Image Studio</span>
+                <span>Image Generation</span>
             </a>
+
+            <a href="#" class="nav-item" data-page="image">
+                <span class="nav-icon">⌕</span>
+                <span>Image Understanding</span>
+            </a>
+
+            <div class="sidebar-section-label">DISCOVER</div>
 
             <a href="#" class="nav-item" data-page="code">
                 <span class="nav-icon">⌘</span>
@@ -76,12 +79,8 @@
                 <span>Study Helper</span>
             </a>
 
-            <div class="sidebar-section-label">
-                DISCOVER
-            </div>
-
             <a href="#" class="nav-item" data-page="explore">
-                <span class="nav-icon">⌕</span>
+                <span class="nav-icon">✦</span>
                 <span>Explore</span>
             </a>
 
@@ -90,9 +89,7 @@
                 <span>Analytics</span>
             </a>
 
-            <div class="sidebar-section-label">
-                PREFERENCES
-            </div>
+            <div class="sidebar-section-label">PREFERENCES</div>
 
             <a href="#" class="nav-item" data-page="settings">
                 <span class="nav-icon">⚙</span>
@@ -106,9 +103,8 @@
 
         </nav>
 
-        <!-- CHAT HISTORY IS INSERTED HERE BY APP.JS -->
+        <!-- CHAT HISTORY IS INSERTED BY APP.JS -->
 
-        <!-- ACCOUNT -->
         <div class="account-section">
 
             <div class="account-profile">
@@ -120,11 +116,9 @@
                     <span class="account-label">Personal Workspace</span>
                 </div>
 
-                <button
-                    class="account-menu"
-                    type="button"
-                    aria-label="Account menu"
-                >⋮</button>
+                <button class="account-menu"
+                        type="button"
+                        aria-label="Account menu">⋮</button>
 
             </div>
 
@@ -136,35 +130,26 @@
 
     </aside>
 
-
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <!-- TOP NAVIGATION -->
+        <!-- TOP HEADER -->
         <header class="top-navigation">
 
             <div class="top-left">
 
-                <button
-                    class="menu-toggle"
-                    id="menuToggle"
-                    type="button"
-                    aria-label="Open navigation"
-                    aria-controls="sidebar"
-                    aria-expanded="false"
-                >
+                <button class="menu-toggle"
+                        id="menuToggle"
+                        type="button"
+                        aria-label="Open navigation"
+                        aria-controls="sidebar"
+                        aria-expanded="false">
                     ☰
                 </button>
 
                 <div class="mobile-brand">
-
-                    <img
-                        src="assets/logo/logo.png"
-                        alt="SENTRA AI"
-                    >
-
-                    <span>SENTRA AI</span>
-
+                    <img src="assets/logo/logo.png" alt="SENTRA AI Logo">
+                    <span>SENTRA <span>AI</span></span>
                 </div>
 
                 <div class="desktop-page-label">
@@ -193,23 +178,20 @@
 
         </header>
 
-
         <!-- WORKSPACE -->
         <section class="workspace">
 
-            <!-- =================================
-                 DASHBOARD HOME
-            ================================== -->
-
+            <!-- HOME DASHBOARD -->
             <section class="home-page" id="homePage">
 
-                <!-- WELCOME HEADER -->
-                <div class="dashboard-welcome">
+                <!-- WELCOME -->
+                <section class="dashboard-welcome">
 
-                    <div>
-                        <div class="welcome-label">
-                            YOUR INTELLIGENT WORKSPACE
-                        </div>
+                    <div class="welcome-content">
+
+                        <span class="welcome-label">
+                            YOUR ULTIMATE AI WORKSPACE
+                        </span>
 
                         <h1>
                             Welcome to
@@ -217,63 +199,25 @@
                         </h1>
 
                         <p>
-                            Think smarter. Create faster. Achieve more.
+                            Your intelligent AI assistant by
+                            AEQIRO Technologies.
                         </p>
-                    </div>
 
-                    <div class="welcome-badge">
-                        <span class="status-indicator"></span>
-                        V2 WORKSPACE
-                    </div>
-
-                </div>
-
-
-                <!-- AI HERO -->
-                <section class="dashboard-hero">
-
-                    <div class="hero-content">
-
-                        <div class="hero-eyebrow">
-                            <span class="hero-dot"></span>
-                            INTELLIGENCE REDEFINED
+                        <div class="welcome-tagline">
+                            THINK <span>•</span>
+                            CREATE <span>•</span>
+                            EXPLORE <span>•</span>
+                            INNOVATE
                         </div>
 
-                        <h2>
-                            Your Ideas.<br>
-                            <span>Our Intelligence.</span>
-                        </h2>
-
-                        <p>
-                            Explore a smarter way to think, create,
-                            learn and build with SENTRA AI.
-                        </p>
-
-                        <button
-                            type="button"
-                            class="hero-button"
-                            data-page="chat"
-                        >
-                            Start Conversation
-                            <span>→</span>
-                        </button>
-
                     </div>
 
-                    <div class="hero-visual">
-
-                        <img
-                            src="assets/images/sentra-reactor.png"
-                            alt="SENTRA AI Intelligence Reactor"
-                        >
-
+                    <div class="welcome-visual">
+                        <img src="assets/logo/logo.png"
+                             alt="SENTRA AI">
                     </div>
-
-                    <div class="hero-decoration hero-decoration-one"></div>
-                    <div class="hero-decoration hero-decoration-two"></div>
 
                 </section>
-
 
                 <!-- QUICK ACCESS -->
                 <section class="dashboard-section">
@@ -294,94 +238,66 @@
 
                     </div>
 
-
                     <div class="action-grid">
 
-                        <button
-                            class="action-card"
-                            type="button"
-                            data-page="chat"
-                        >
+                        <button class="action-card"
+                                type="button"
+                                data-page="chat">
 
-                            <div class="action-icon cyan-icon">
-                                ◈
-                            </div>
+                            <div class="action-icon cyan-icon">◈</div>
 
-                            <div class="action-title">
-                                AI Chat
-                            </div>
+                            <div class="action-title">AI Chat</div>
 
                             <div class="action-description">
-                                Talk with your AI assistant.
+                                Get instant answers.
                             </div>
 
                             <span class="action-arrow">↗</span>
 
                         </button>
 
+                        <button class="action-card"
+                                type="button"
+                                data-page="image">
 
-                        <button
-                            class="action-card"
-                            type="button"
-                            data-page="image"
-                        >
+                            <div class="action-icon purple-icon">▧</div>
 
-                            <div class="action-icon purple-icon">
-                                ▧
-                            </div>
-
-                            <div class="action-title">
-                                Image Studio
-                            </div>
+                            <div class="action-title">Image Generation</div>
 
                             <div class="action-description">
-                                Transform ideas into visuals.
+                                Turn your ideas into art.
                             </div>
 
                             <span class="action-arrow">↗</span>
 
                         </button>
 
+                        <button class="action-card"
+                                type="button"
+                                data-page="image">
 
-                        <button
-                            class="action-card"
-                            type="button"
-                            data-page="code"
-                        >
+                            <div class="action-icon blue-icon">⌕</div>
 
-                            <div class="action-icon blue-icon">
-                                ⌘
-                            </div>
-
-                            <div class="action-title">
-                                Code Assistant
-                            </div>
+                            <div class="action-title">Image Understanding</div>
 
                             <div class="action-description">
-                                Build and explore code.
+                                Analyze your images.
                             </div>
 
                             <span class="action-arrow">↗</span>
 
                         </button>
 
+                        <button class="action-card"
+                                type="button"
+                                data-page="explore">
 
-                        <button
-                            class="action-card"
-                            type="button"
-                            data-page="study"
-                        >
+                            <div class="action-icon violet-icon">✦</div>
 
-                            <div class="action-icon violet-icon">
-                                ▤
-                            </div>
-
-                            <div class="action-title">
-                                Study Helper
-                            </div>
+                            <div class="action-title">Explore More</div>
 
                             <div class="action-description">
-                                Learn something new.
+                                Discover more tools.
                             </div>
 
                             <span class="action-arrow">↗</span>
@@ -392,8 +308,7 @@
 
                 </section>
 
-
-                <!-- ABOUT SENTRA -->
+                <!-- BRAND INFORMATION -->
                 <section class="dashboard-info">
 
                     <div class="info-card">
@@ -401,11 +316,11 @@
                         <div class="info-card-icon">✦</div>
 
                         <div>
-                            <h3>Intelligence for Everyone</h3>
+                            <h3>Smarter. Faster. Creative.</h3>
 
                             <p>
-                                One workspace for conversations,
-                                creativity and productivity.
+                                One intelligent workspace for
+                                conversations, creativity and learning.
                             </p>
                         </div>
 
@@ -416,7 +331,7 @@
                         <div class="info-card-icon">◇</div>
 
                         <div>
-                            <h3>Built by AEQIRO</h3>
+                            <h3>Powered by AEQIRO</h3>
 
                             <p>
                                 Developed by AEQIRO Technologies.
@@ -428,30 +343,23 @@
                 </section>
 
                 <footer class="dashboard-footer">
-                    SENTRA AI V2 &nbsp; • &nbsp;
+                    SENTRA AI V2
+                    <span>•</span>
                     DEVELOPED BY AEQIRO TECHNOLOGIES
                 </footer>
 
             </section>
 
-
-            <!-- =================================
-                 FEATURE WORKSPACE
-            ================================== -->
-
-            <section
-                class="feature-page"
-                id="featurePage"
-                hidden
-            >
+            <!-- FEATURE WORKSPACE -->
+            <section class="feature-page"
+                     id="featurePage"
+                     hidden>
 
                 <div class="feature-topbar">
 
-                    <button
-                        class="back-home"
-                        id="backHome"
-                        type="button"
-                    >
+                    <button class="back-home"
+                            id="backHome"
+                            type="button">
                         ← Dashboard
                     </button>
 
@@ -461,57 +369,42 @@
 
                 </div>
 
-
-                <div
-                    class="feature-content"
-                    id="featureContent"
-                >
-
-                    <!-- EXISTING APP.JS RENDERS
-                         CHAT AND IMAGE WORKSPACES HERE -->
-
+                <div class="feature-content" id="featureContent">
+                    <!-- Rendered by app.js -->
                 </div>
 
             </section>
 
         </section>
 
+        <!-- MOBILE NAVIGATION -->
+        <nav class="mobile-bottom-nav"
+             aria-label="Mobile navigation">
 
-        <!-- MOBILE BOTTOM NAVIGATION -->
-        <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-
-            <button
-                type="button"
-                class="mobile-nav-item active"
-                data-page="home"
-            >
+            <button type="button"
+                    class="mobile-nav-item active"
+                    data-page="home">
                 <span>⌂</span>
                 <small>Home</small>
             </button>
 
-            <button
-                type="button"
-                class="mobile-nav-item"
-                data-page="chat"
-            >
+            <button type="button"
+                    class="mobile-nav-item"
+                    data-page="chat">
                 <span>◈</span>
                 <small>Chat</small>
             </button>
 
-            <button
-                type="button"
-                class="mobile-nav-item"
-                data-page="image"
-            >
+            <button type="button"
+                    class="mobile-nav-item"
+                    data-page="image">
                 <span>▧</span>
                 <small>Create</small>
             </button>
 
-            <button
-                type="button"
-                class="mobile-nav-item"
-                data-page="settings"
-            >
+            <button type="button"
+                    class="mobile-nav-item"
+                    data-page="settings">
                 <span>⚙</span>
                 <small>Settings</small>
             </button>
@@ -522,12 +415,10 @@
 
 </div>
 
-
 <!-- APPLICATION SCRIPTS -->
 <script src="js/features.js"></script>
 <script src="js/api.js"></script>
 <script src="js/app.js"></script>
-
 
 <!-- SERVICE WORKER -->
 <script>
@@ -535,31 +426,24 @@
     "use strict";
 
     if ("serviceWorker" in navigator) {
-
         window.addEventListener("load", function () {
 
             navigator.serviceWorker.register("./service-worker.js")
                 .then(function (registration) {
-
                     console.log(
                         "SENTRA AI Service Worker registered:",
                         registration.scope
                     );
-
                 })
                 .catch(function (error) {
-
                     console.error(
                         "Service Worker registration failed:",
                         error
                     );
-
                 });
 
         });
-
     }
-
 })();
 </script>
 
