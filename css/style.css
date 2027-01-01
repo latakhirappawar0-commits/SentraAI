@@ -2787,6 +2787,10 @@ body{overflow-x:hidden;background:#030817;color:var(--white);font-family:Arial,H
 .feature-launch-card{border:1px solid rgba(150,170,220,.18);border-radius:12px;background:#172543;color:#eef3ff}
 .mobile-bottom-nav{display:none}
 
+
+/* REFERENCE DETAIL ALIGNMENT */
+.quick-action-panel h1{padding-left:22px}
+
 /* FINAL GEOMETRY ALIGNMENT — MATCH THE SCREENSHOT'S CANVAS */
 .top-navigation{height:0;min-height:0;padding:0;border:0;overflow:visible}
 .top-center{left:0;right:auto;top:90px;height:36px;justify-content:flex-start;transform:none}
