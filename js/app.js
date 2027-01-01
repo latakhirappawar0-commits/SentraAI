@@ -53,7 +53,7 @@
 
   function updateActiveNavigation(page) {
     document
-      .querySelectorAll(".nav-item[data-page], .mobile-nav-item[data-page]")
+      .querySelectorAll(".nav-item[data-page], .mobile-nav-item[data-page], .mobile-nav-center[data-page]")
       .forEach((item) => {
         const active = item.dataset.page === page;
 
