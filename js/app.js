@@ -1951,7 +1951,14 @@
   ========================================= */
 
   function openPage(feature) {
-    if (!window.SentraFeatures?.featureDetails?.[feature]) {
+    // Chat, Image Studio and History have dedicated renderers in app.js.
+    // They do not need entries in the placeholder feature catalogue.
+    const builtInPages = ["chat", "image", "history"];
+
+    if (
+      !builtInPages.includes(feature) &&
+      !window.SentraFeatures?.featureDetails?.[feature]
+    ) {
       console.warn("Unknown SENTRA feature:", feature);
       return;
     }
