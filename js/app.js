@@ -118,7 +118,6 @@
 
     } catch (error) {
       console.error("SENTRA AI: Could not load chat history.", error);
-
       conversations = [];
       activeConversationId = null;
     }
@@ -347,9 +346,140 @@
         line-height: 1.5;
       }
 
+      .sentra-history-workspace {
+        width: 100%;
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 22px;
+        color: var(--white);
+      }
+
+      .sentra-history-header {
+        margin-bottom: 25px;
+      }
+
+      .sentra-history-header h1 {
+        font-size: 27px;
+        margin-bottom: 8px;
+      }
+
+      .sentra-history-header p {
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .sentra-history-count {
+        color: var(--cyan);
+        font-size: 13px;
+        margin-top: 12px;
+      }
+
+      .sentra-history-cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+      }
+
+      .sentra-history-card {
+        min-width: 0;
+        padding: 18px;
+        border-radius: 13px;
+        border: 1px solid rgba(0,229,255,.16);
+        background: var(--panel);
+        transition: border-color .2s, transform .2s;
+      }
+
+      .sentra-history-card:hover {
+        border-color: rgba(0,229,255,.5);
+        transform: translateY(-2px);
+      }
+
+      .sentra-history-card h3 {
+        font-size: 15px;
+        overflow-wrap: anywhere;
+        margin-bottom: 9px;
+      }
+
+      .sentra-history-card p {
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 6px;
+      }
+
+      .sentra-history-card-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .sentra-history-card-actions button {
+        padding: 8px 12px;
+        border-radius: 7px;
+        border: 1px solid rgba(0,229,255,.25);
+        background: rgba(0,229,255,.07);
+        color: var(--cyan);
+        cursor: pointer;
+        font-size: 12px;
+      }
+
+      .sentra-history-card-actions button:hover {
+        background: rgba(0,229,255,.16);
+      }
+
+      .sentra-history-card-actions .delete {
+        color: #ff8290;
+        border-color: rgba(255,100,120,.25);
+        background: rgba(255,100,120,.07);
+      }
+
+      .sentra-history-empty-state {
+        grid-column: 1 / -1;
+        padding: 45px 20px;
+        text-align: center;
+        border: 1px dashed rgba(0,229,255,.25);
+        border-radius: 13px;
+        background: rgba(0,229,255,.035);
+      }
+
+      .sentra-history-empty-state h2 {
+        font-size: 19px;
+        margin-bottom: 10px;
+      }
+
+      .sentra-history-empty-state p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .sentra-history-new-chat {
+        margin-top: 18px;
+        padding: 11px 17px;
+        border-radius: 8px;
+        border: 1px solid var(--cyan);
+        background: rgba(0,229,255,.1);
+        color: var(--cyan);
+        cursor: pointer;
+      }
+
       @media (max-width: 700px) {
         .sentra-history-panel {
           flex-basis: 185px;
+        }
+      }
+
+      @media (max-width: 650px) {
+        .sentra-history-workspace {
+          padding: 14px;
+        }
+
+        .sentra-history-cards {
+          grid-template-columns: 1fr;
+        }
+
+        .sentra-history-header h1 {
+          font-size: 23px;
         }
       }
     `;
@@ -358,7 +488,7 @@
   }
 
   /* =========================================
-     CHAT HISTORY PANEL
+     CHAT HISTORY SIDEBAR PANEL
   ========================================= */
 
   function ensureHistoryPanel() {
@@ -484,6 +614,120 @@
     });
   }
 
+  /* =========================================
+     HISTORY WORKSPACE
+  ========================================= */
+
+  function renderHistoryWorkspace() {
+    if (!featureContent) return;
+
+    addHistoryStyles();
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "sentra-history-workspace";
+
+    const header = document.createElement("div");
+    header.className = "sentra-history-header";
+
+    const heading = document.createElement("h1");
+    heading.textContent = "Chat History";
+
+    const description = document.createElement("p");
+    description.textContent =
+      "Continue your previous conversations with SENTRA AI.";
+
+    const count = document.createElement("div");
+    count.className = "sentra-history-count";
+    count.textContent =
+      conversations.length + " saved conversation(s)";
+
+    header.append(heading, description, count);
+
+    const cards = document.createElement("div");
+    cards.className = "sentra-history-cards";
+
+    if (conversations.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "sentra-history-empty-state";
+
+      const emptyHeading = document.createElement("h2");
+      emptyHeading.textContent = "No conversations yet";
+
+      const emptyText = document.createElement("p");
+      emptyText.textContent =
+        "Your saved conversations will appear here when you start chatting.";
+
+      const newButton = document.createElement("button");
+      newButton.className = "sentra-history-new-chat";
+      newButton.type = "button";
+      newButton.textContent = "Start New Chat";
+
+      newButton.addEventListener("click", startNewChat);
+
+      empty.append(emptyHeading, emptyText, newButton);
+      cards.appendChild(empty);
+
+    } else {
+      const sorted = [...conversations].sort(
+        (a, b) => b.updatedAt - a.updatedAt
+      );
+
+      sorted.forEach((conversation) => {
+        const card = document.createElement("article");
+        card.className = "sentra-history-card";
+
+        const title = document.createElement("h3");
+        title.textContent = conversation.title || "New Chat";
+
+        const date = document.createElement("p");
+        date.textContent =
+          "Last updated: " +
+          new Date(conversation.updatedAt).toLocaleString();
+
+        const messageCount = document.createElement("p");
+        messageCount.textContent =
+          conversation.messages.length + " messages";
+
+        const actions = document.createElement("div");
+        actions.className = "sentra-history-card-actions";
+
+        const openButton = document.createElement("button");
+        openButton.type = "button";
+        openButton.textContent = "Open Chat";
+        openButton.addEventListener("click", () => {
+          openConversation(conversation.id);
+        });
+
+        const renameButton = document.createElement("button");
+        renameButton.type = "button";
+        renameButton.textContent = "Rename";
+        renameButton.addEventListener("click", () => {
+          renameConversation(conversation.id);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "delete";
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", () => {
+          deleteConversation(conversation.id);
+        });
+
+        actions.append(openButton, renameButton, deleteButton);
+
+        card.append(title, date, messageCount, actions);
+        cards.appendChild(card);
+      });
+    }
+
+    wrapper.append(header, cards);
+    featureContent.replaceChildren(wrapper);
+  }
+
+  /* =========================================
+     CONVERSATION ACTIONS
+  ========================================= */
+
   function openConversation(id) {
     const conversation = conversations.find(
       (item) => item.id === id
@@ -530,6 +774,11 @@
 
     saveConversations();
     renderHistoryList();
+
+    if (featurePage && !featurePage.hidden &&
+        featureContent?.querySelector(".sentra-history-workspace")) {
+      renderHistoryWorkspace();
+    }
   }
 
   function deleteConversation(id) {
@@ -567,13 +816,25 @@
         createConversation();
       }
 
-      if (featurePage && !featurePage.hidden) {
+      if (
+        featurePage &&
+        !featurePage.hidden &&
+        featureContent?.querySelector(".chat-workspace")
+      ) {
         renderChat();
       }
     }
 
     saveConversations();
     renderHistoryList();
+
+    if (
+      featurePage &&
+      !featurePage.hidden &&
+      featureContent?.querySelector(".sentra-history-workspace")
+    ) {
+      renderHistoryWorkspace();
+    }
   }
 
   function startNewChat() {
@@ -775,7 +1036,6 @@
     if (!button) return;
 
     button.textContent = isListening ? "Stop Mic" : "Mic";
-
     button.classList.toggle("listening", isListening);
 
     button.setAttribute(
@@ -991,29 +1251,23 @@
 
     if (role !== "user") {
       const avatar = document.createElement("div");
-
       avatar.className = "message-avatar";
       avatar.textContent = "S";
-
       message.appendChild(avatar);
     }
 
     const messageContent = document.createElement("div");
-
     messageContent.className = "message-content";
 
     if (imageData) {
       const image = document.createElement("img");
-
       image.className = "sentra-message-image";
       image.src = imageData;
       image.alt = "Image attached to this message";
-
       messageContent.appendChild(image);
     }
 
     const paragraph = document.createElement("p");
-
     paragraph.textContent = content;
 
     messageContent.appendChild(paragraph);
@@ -1180,7 +1434,6 @@
         hidden />
 
       <div class="chat-input-area">
-
         <button id="sentraAttachButton"
           class="sentra-attachment-button"
           type="button"
@@ -1434,7 +1687,6 @@
       </div>
 
       <div class="sentra-image-panel">
-
         <label for="sentraImagePrompt">
           Describe the image you want to create
         </label>
@@ -1524,7 +1776,6 @@
         result.replaceChildren();
 
         const image = document.createElement("img");
-
         image.src = imageData;
         image.alt = "Image generated by SENTRA AI";
 
@@ -1728,6 +1979,9 @@
 
       if (feature === "image") {
         renderImageWorkspace();
+
+      } else if (feature === "history") {
+        renderHistoryWorkspace();
 
       } else if (featureContent) {
         window.SentraFeatures.renderPlaceholder(
