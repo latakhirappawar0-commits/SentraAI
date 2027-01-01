@@ -7,58 +7,89 @@
   "use strict";
 
   const featureDetails = Object.freeze({
-    chat: {
-      title: "Start Chat",
-      description: "Chat with SENTRA AI."
-    },
-    image: {
-      title: "Generate Image",
-      description: "Create images using AI."
-    },
     understanding: {
       title: "Image Understanding",
-      description: "Check the availability of image analysis in SENTRA AI."
+      eyebrow: "IMAGE TOOLS",
+      description: "Ask questions about an image and get a clear explanation.",
+      status: "Currently disabled",
+      statusType: "disabled",
+      detail: "The image-analysis server feature flag is off. SENTRA AI will not upload or process images from this workspace.",
+      note: "Image Generation is available now. Image Understanding will be enabled only after its backend is configured and tested.",
+      actions: [["Open Image Studio", "image"], ["Open AI Chat", "chat"]]
     },
     code: {
-      title: "Code Workspace",
-      description: "Code Assistant is planned for a future SENTRA AI update."
+      title: "Code Assistant",
+      eyebrow: "BUILD & DEVELOP",
+      description: "A dedicated space for code explanations, debugging and development help.",
+      status: "Planned for a future update",
+      statusType: "planned",
+      detail: "This workspace is not connected to a coding workflow yet. No code execution or repository changes happen here.",
+      note: "For now, you can ask general programming questions in AI Chat.",
+      actions: [["Ask in AI Chat", "chat"], ["Explore tools", "explore"]]
     },
     study: {
       title: "Study Helper",
-      description: "Study Helper is planned for a future SENTRA AI update."
-    },
-    tools: {
-      title: "AI Tools",
-      description: "A focused directory for current and upcoming SENTRA AI tools."
+      eyebrow: "LEARN & PRACTISE",
+      description: "A focused learning space for explanations, revision and practice.",
+      status: "Planned for a future update",
+      statusType: "planned",
+      detail: "Dedicated study tools are still being developed. This page does not currently create tests, track marks or save study plans.",
+      note: "You can use AI Chat for topic explanations and learning questions.",
+      actions: [["Start learning in Chat", "chat"], ["Explore tools", "explore"]]
     },
     explore: {
       title: "Explore SENTRA",
-      description: "Explore the tools currently available in your AI workspace."
+      eyebrow: "YOUR TOOL DIRECTORY",
+      description: "A simple overview of the tools currently available in SENTRA AI.",
+      status: "2 active tools",
+      statusType: "active",
+      detail: "Choose an available workspace below. Features marked as planned are not active yet.",
+      note: "More workspaces will appear here as they are built and tested.",
+      actions: [["AI Chat", "chat"], ["Image Studio", "image"], ["Chat History", "history"], ["Image Understanding", "understanding"]]
     },
     analytics: {
       title: "Workspace Analytics",
-      description: "Workspace analytics are planned for a future update."
+      eyebrow: "ACTIVITY & INSIGHTS",
+      description: "A future overview of workspace activity and usage.",
+      status: "Planned for a future update",
+      statusType: "planned",
+      detail: "Analytics are not active yet. SENTRA AI is not displaying estimated or fabricated usage statistics.",
+      note: "Your saved conversations remain available in Chat History.",
+      actions: [["View Chat History", "history"], ["Open AI Chat", "chat"]]
     },
     settings: {
       title: "Settings",
-      description: "Workspace preferences will be available in a future update."
+      eyebrow: "WORKSPACE PREFERENCES",
+      description: "Account and workspace preferences will be managed here.",
+      status: "Settings panel in development",
+      statusType: "planned",
+      detail: "Controls for themes, account details and preferences are not available yet. No settings are being changed from this page.",
+      note: "The current SENTRA AI interface continues to use its default dark theme.",
+      actions: [["Back to Home", "home"], ["Open Help Center", "help"]]
     },
     help: {
-      title: "Help Center",
-      description: "Quick guidance for the currently available SENTRA AI features."
-    },
-    history: {
-      title: "Chat History",
-      description: "View and continue your previous conversations."
+      title: "Help & Support",
+      eyebrow: "QUICK HELP",
+      description: "A quick guide to the features currently available in SENTRA AI.",
+      status: "Help guide",
+      statusType: "active",
+      detail: "AI Chat sends text conversations to the configured SENTRA backend. Image Studio sends an image prompt to the configured image-generation service. Chat History stores conversations in this browser.",
+      note: "Image Understanding is currently disabled. Code Assistant, Study Helper and Analytics are planned features.",
+      actions: [["Open AI Chat", "chat"], ["Open Image Studio", "image"], ["View Chat History", "history"]]
     }
   });
 
-  function createAction(label, page, className) {
-    const button = document.createElement("button");
+  function makeElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (typeof text === "string") element.textContent = text;
+    return element;
+  }
+
+  function createAction(label, page) {
+    const button = makeElement("button", "feature-launch-card", label);
     button.type = "button";
-    button.className = className;
     button.dataset.page = page;
-    button.textContent = label;
     return button;
   }
 
@@ -68,42 +99,28 @@
     const details = featureDetails[feature];
     if (!details) return;
 
-    const wrapper = document.createElement("section");
-    wrapper.className = "feature-placeholder feature-coming-soon";
+    const wrapper = makeElement("section", "feature-placeholder feature-coming-soon");
     wrapper.setAttribute("aria-labelledby", "featureWorkspaceTitle");
 
-    const eyebrow = document.createElement("span");
-    eyebrow.className = "feature-placeholder-eyebrow";
-    eyebrow.textContent = "SENTRA AI WORKSPACE";
-
-    const heading = document.createElement("h2");
+    const eyebrow = makeElement("span", "feature-placeholder-eyebrow", details.eyebrow || "SENTRA AI WORKSPACE");
+    const heading = makeElement("h2", "", details.title);
     heading.id = "featureWorkspaceTitle";
-    heading.textContent = details.title;
 
-    const description = document.createElement("p");
-    description.textContent = details.description;
+    const description = makeElement("p", "feature-workspace-description", details.description);
 
-    const status = document.createElement("div");
-    status.className = "feature-status";
+    const status = makeElement("div", "feature-status-pill " + (details.statusType || "planned"), details.status);
     status.setAttribute("role", "status");
-    status.textContent = feature === "understanding"
-      ? "Image Understanding is currently unavailable because its server feature flag is off. No image analysis request will be sent."
-      : "This workspace is not available yet. Use one of the active tools below in the meantime.";
 
-    const actions = document.createElement("div");
-    actions.className = "feature-launch-grid";
-    actions.append(
-      createAction("Open AI Chat", "chat", "feature-launch-card"),
-      createAction("Open Image Studio", "image", "feature-launch-card")
-    );
+    const detail = makeElement("p", "feature-workspace-detail", details.detail);
 
-    const note = document.createElement("p");
-    note.className = "feature-placeholder-note";
-    note.textContent = feature === "understanding"
-      ? "Availability: disabled. Image uploads are not processed in this workspace."
-      : "Available now: AI Chat, saved conversations and Image Generation. Other workspaces will be enabled in later updates.";
+    const actions = makeElement("div", "feature-launch-grid");
+    details.actions.forEach(([label, page]) => {
+      actions.appendChild(createAction(label, page));
+    });
 
-    wrapper.append(eyebrow, heading, description, status, actions, note);
+    const note = makeElement("p", "feature-placeholder-note", details.note);
+
+    wrapper.append(eyebrow, heading, description, status, detail, actions, note);
     container.replaceChildren(wrapper);
   }
 
