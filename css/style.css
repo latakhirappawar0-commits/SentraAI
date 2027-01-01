@@ -2785,3 +2785,12 @@ body{overflow-x:hidden;background:#030817;color:var(--white);font-family:Arial,H
 .feature-workspace-description,.feature-workspace-detail,.feature-placeholder-note{color:#aebbd2}
 .feature-launch-card{border:1px solid rgba(150,170,220,.18);border-radius:12px;background:#172543;color:#eef3ff}
 .mobile-bottom-nav{display:none}
+
+/* FINAL GEOMETRY ALIGNMENT — MATCH THE SCREENSHOT'S CANVAS */
+.top-navigation{height:0;min-height:0;padding:0;border:0;overflow:visible}
+.top-center{left:0;right:auto;top:90px;height:36px;justify-content:flex-start;transform:none}
+.workspace{min-height:100vh}
+.reference-home{min-height:100vh}
+.reference-reactor{left:calc(50% - var(--sidebar-width)/2);top:28.8%}
+.quick-action-panel{left:calc(50% - var(--sidebar-width)/2);top:71.1%}
+.wave-top{right:15%}
