@@ -2081,7 +2081,7 @@
       homePage.style.display = "";
     }
 
-    console.log("SENTRA AI V2 initialized.");
+    console.log("SENTRA AI V1.0 initialized.");
 
     console.log(
       "Image generation enabled:",
