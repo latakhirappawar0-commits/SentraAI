@@ -1,6 +1,6 @@
 
 /* =========================================
-   SENTRA AI V2 — Service Worker
+   SENTRA AI V1.0 — Service Worker
    Developed by AEQIRO Technologies
 ========================================= */
 
