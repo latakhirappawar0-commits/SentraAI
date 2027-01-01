@@ -1417,3 +1417,36 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   .welcome-primary, .welcome-secondary, .action-card, .nav-item { transition: none !important; }
 }
+
+
+/* =========================================================
+   SENTRA AI — MOBILE NAVIGATION & WORKSPACE FINISH
+========================================================= */
+@media (max-width: 700px) {
+  .workspace { padding-bottom: 30px; }
+  .dashboard-welcome { overflow: hidden; }
+  .welcome-actions { align-items: stretch; }
+  .welcome-primary, .welcome-secondary { min-height: 44px; }
+  .action-card { min-height: 140px; }
+  .feature-page { padding-bottom: 8px; }
+  .sentra-history-workspace { padding: 8px 2px 16px; }
+  .sentra-history-cards { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .sentra-history-card { padding: 15px; }
+  .mobile-bottom-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    min-height: calc(70px + env(safe-area-inset-bottom));
+    height: calc(70px + env(safe-area-inset-bottom));
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .mobile-nav-item { min-width: 0; min-height: 48px; }
+  .mobile-nav-item small { letter-spacing: .01em; }
+  .mobile-nav-center { flex-shrink: 0; }
+  .main-content { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 380px) {
+  .mobile-nav-item span { font-size: 17px; }
+  .mobile-nav-item small { font-size: 8px; }
+  .mobile-nav-center { width: 42px; height: 42px; }
+}
