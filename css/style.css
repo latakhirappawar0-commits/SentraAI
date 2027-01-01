@@ -2734,3 +2734,54 @@ body {
   .home-tools-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .home-emblem { width:180px; height:180px; flex-basis:180px; }
 }
+/* =========================================================
+   SENTRA AI — LOCKED REFERENCE RECREATION
+   Artwork is sourced from assets/images and assets/logo.
+========================================================= */
+:root{--background:#030817;--sidebar-width:262px;--cyan:#00e5ff;--purple:#9550ff;--white:#f2f3f8;--muted:#aeb5c6}
+html,body{min-height:100%;background:#030817}
+body{overflow-x:hidden;background:#030817;color:var(--white);font-family:Arial,Helvetica,sans-serif}
+.app-container{min-height:100vh;background:#030817}
+.main-content{position:relative;width:calc(100% - var(--sidebar-width));min-height:100vh;margin-left:var(--sidebar-width);overflow:hidden}
+.sidebar{position:fixed;z-index:30;left:0;top:10%;bottom:7%;width:262px;padding:14px 18px 20px;display:flex;flex-direction:column;background:#070e20;border:0;border-radius:0 42px 42px 0;box-shadow:none;overflow:hidden}
+.brand{height:235px;min-height:235px;padding:0;display:flex;align-items:flex-start;justify-content:center}
+.brand-logo{width:196px;height:196px;object-fit:contain;flex-shrink:0}
+.sidebar-divider{height:2px;width:100%;margin:10px 0 18px;position:relative;background:linear-gradient(90deg,transparent,#e7eaf2 12%,#e7eaf2 88%,transparent)}
+.sidebar-divider span{position:absolute;left:50%;top:50%;display:block;padding:0 7px;transform:translate(-50%,-50%);background:#070e20;color:#fff;font-size:17px}
+.sidebar-navigation{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;overflow-y:auto;scrollbar-width:none}
+.sidebar-navigation::-webkit-scrollbar{display:none}
+.sidebar-section-label{display:none}
+.nav-item{min-height:64px;display:flex;align-items:center;gap:10px;padding:7px 2px;border:0;border-radius:0;background:transparent;color:#d5d7df;text-decoration:none;font-size:clamp(22px,2.2vw,36px);font-weight:700;white-space:nowrap;transition:color .18s}
+.nav-icon{width:48px;flex:0 0 48px;display:inline-flex;align-items:center;justify-content:center;color:#d7d9e2;font-size:37px;font-weight:400;line-height:1}
+.nav-item:hover{background:transparent;color:#fff}
+.nav-item.active{color:#9550ff;background:transparent;border:0}
+.nav-item.active .nav-icon{color:#45e8ff}
+.account-section{margin-top:8px;padding-top:10px;border-top:0}
+.account-profile{display:none}
+.sidebar-footer-brand{color:#71809d;font-size:8px;letter-spacing:1.2px;text-align:center}
+.top-navigation{position:relative;z-index:4;height:76px;padding:0 34px;border:0;background:transparent;backdrop-filter:none}
+.top-left{min-width:0}
+.desktop-page-label{display:none}
+.top-center{position:absolute;left:0;right:0;top:0;height:76px;display:flex;align-items:center;justify-content:center;transform:none;color:#f4f5fa;font-family:monospace;font-size:14px;font-weight:800;letter-spacing:1.2px;white-space:nowrap;pointer-events:none}
+.top-center span{margin:0 14px;color:#f4f5fa}
+.top-right{display:none}
+.workspace{position:relative;min-height:calc(100vh - 76px);max-width:none;margin:0;padding:0;overflow:hidden}
+.reference-home{position:relative;width:100%;min-height:calc(100vh - 76px);overflow:hidden;background:#030817}
+.reference-waves{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.wave-left{position:absolute;left:-2px;top:18%;width:min(31vw,430px);height:auto;opacity:.95;mix-blend-mode:screen}
+.wave-top{position:absolute;right:-2px;top:-3px;width:min(48vw,660px);height:auto;opacity:.95;mix-blend-mode:screen}
+.reference-reactor{position:absolute;left:50%;top:21%;width:350px;height:350px;transform:translateX(-50%);display:grid;place-items:center}
+.reference-reactor img{width:100%;height:100%;object-fit:contain}
+.quick-action-panel{position:absolute;left:50%;top:70%;transform:translateX(-50%);width:min(680px,78%);min-height:240px;padding:0 34px 25px;border-radius:42px;background:#111d3b;z-index:2}
+.quick-action-panel h1{margin:0 0 16px;padding-top:2px;color:#e6e7ed;font-size:27px;font-weight:750;text-align:left}
+.quick-action-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.quick-action-card{min-width:0;min-height:136px;padding:17px 8px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:0;border-radius:44px;background:#192747;color:#f3f3f6;text-align:center;transition:background .18s,transform .18s}
+.quick-action-card:hover{background:#203354;transform:translateY(-3px)}
+.quick-action-card strong{font-family:Georgia,serif;font-size:clamp(13px,1.3vw,19px);font-style:italic;line-height:1.45;font-weight:500}
+.quick-action-card small{color:#b8c0d1;font-size:11px;line-height:1.35;font-weight:600}
+.feature-topbar{position:relative;z-index:2;border-bottom:1px solid rgba(150,170,220,.12);padding:18px 26px}
+.feature-brand{color:#91a1bf;font-size:10px;letter-spacing:1.5px}
+.feature-placeholder{border:1px solid rgba(150,170,220,.15);border-radius:18px;background:#0d1730;padding:30px}
+.feature-workspace-description,.feature-workspace-detail,.feature-placeholder-note{color:#aebbd2}
+.feature-launch-card{border:1px solid rgba(150,170,220,.18);border-radius:12px;background:#172543;color:#eef3ff}
+.mobile-bottom-nav{display:none}
