@@ -2578,3 +2578,63 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (max-width: 360px) {
   .feature-launch-grid { grid-template-columns: 1fr; }
 }
+
+
+/* =========================================================
+   SENTRA AI — CLEAN WORKSPACE REDESIGN
+   Shared desktop and mobile design tokens
+========================================================= */
+:root {
+  --sentra-surface: rgba(10, 21, 42, .92);
+  --sentra-line: rgba(151, 177, 220, .13);
+  --sentra-text-soft: #9aabc4;
+}
+.sidebar-navigation { padding: 2px 3px 8px; }
+.nav-item { position: relative; }
+.nav-item:focus-visible, .mobile-nav-item:focus-visible, .mobile-nav-center:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.top-navigation { box-shadow: 0 1px 0 rgba(255,255,255,.015); }
+.workspace { width: 100%; }
+.dashboard-welcome { isolation: isolate; }
+.dashboard-welcome::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto -12% -72% 38%;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0,229,255,.075), transparent 68%);
+  pointer-events: none;
+}
+.action-card { min-width: 0; }
+.action-card:focus-visible { outline-offset: 4px; }
+.feature-page { width: 100%; max-width: 1120px; margin: 0 auto; }
+.feature-content { min-width: 0; }
+.feature-topbar { gap: 14px; }
+.sentra-history-workspace { padding: clamp(16px, 3vw, 30px); }
+.sentra-history-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.sentra-history-card { min-width: 0; }
+.mobile-bottom-nav { isolation: isolate; }
+.mobile-nav-item, .mobile-nav-center { touch-action: manipulation; }
+.mobile-nav-item.active { text-shadow: 0 0 14px rgba(0,229,255,.18); }
+.mobile-nav-center img { filter: drop-shadow(0 0 10px rgba(0,229,255,.2)); }
+@media (min-width: 701px) {
+  .sidebar { width: calc(var(--sidebar-width) - 36px); }
+  .main-content { min-width: 0; }
+  .nav-item.active::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 9px;
+    bottom: 9px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--cyan);
+    box-shadow: 0 0 12px rgba(0,229,255,.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
