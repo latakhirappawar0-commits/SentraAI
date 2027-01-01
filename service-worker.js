@@ -6,7 +6,7 @@
 
 "use strict";
 
-const CACHE_NAME = "sentra-ai-v1-5";
+const CACHE_NAME = "sentra-ai-v1-6";
 
 const CORE_FILES = [
     "./",
