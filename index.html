@@ -34,105 +34,21 @@
     <aside class="sidebar" id="sidebar">
 
         <div class="brand">
-            <img src="assets/logo/logo.png"
-                 class="brand-logo"
-                 alt="SENTRA AI Logo">
-
-            <span class="brand-name">SENTRA <span>AI</span></span>
+            <img src="assets/logo/logo.png" class="brand-logo" alt="SENTRA AI">
         </div>
-
-        <div class="sidebar-divider"></div>
-
-        <nav class="sidebar-navigation">
-
-            <div class="sidebar-section-label">MAIN MENU</div>
-
-            <a href="#" class="nav-item active" data-page="home">
-                <span class="nav-icon">⌂</span>
-                <span>Home</span>
-            </a>
-
-            <a href="#" class="nav-item" data-page="chat">
-                <span class="nav-icon">◈</span>
-                <span>AI Chat</span>
-            </a>
-
-            <a href="#" class="nav-item" data-page="image">
-                <span class="nav-icon">▧</span>
-                <span>Image Generation</span>
-            </a>
-
-            <a href="#" class="nav-item" data-page="understanding">
-                <span class="nav-icon">⌕</span>
-                <span>Image Understanding</span>
-            </a>
-
-            <a href="#" class="nav-item" data-page="history">
-                <span class="nav-icon">◷</span>
-                <span>Chat History</span>
-            </a>
-
-            <div class="sidebar-section-label">DISCOVER</div>
-
-            <a href="#" class="nav-item" data-page="code">
-                <span class="nav-icon">⌘</span>
-                <span>Code Assistant</span>
-            </a>
-
-            <a href="#" class="nav-item" data-page="study">
-                <span class="nav-icon">▤</span>
-                <span>Study Helper</span>
-            </a>
-
-            <a href="#" class="nav-item" data-page="explore">
-                <span class="nav-icon">✦</span>
-                <span>Explore</span>
-            </a>
-
-            <a href="#" class="nav-item" data-page="analytics">
-                <span class="nav-icon">▥</span>
-                <span>Analytics</span>
-            </a>
-
-            <div class="sidebar-section-label">PREFERENCES</div>
-
-            <a href="#" class="nav-item" data-page="settings">
-                <span class="nav-icon">⚙</span>
-                <span>Settings</span>
-            </a>
-
-            <a href="#" class="nav-item" data-page="help">
-                <span class="nav-icon">?</span>
-                <span>Help & Support</span>
-            </a>
-
+        <div class="sidebar-divider"><span>✥</span></div>
+        <nav class="sidebar-navigation" aria-label="Main navigation">
+            <a href="#" class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span>Home</span></a>
+            <a href="#" class="nav-item" data-page="chat"><span class="nav-icon">☏</span><span>Chat</span></a>
+            <a href="#" class="nav-item" data-page="image"><span class="nav-icon">⚙</span><span>Tools</span></a>
+            <a href="#" class="nav-item" data-page="explore"><span class="nav-icon">⌕</span><span>Explore</span></a>
+            <a href="#" class="nav-item" data-page="analytics"><span class="nav-icon">▧</span><span>Analytics</span></a>
+            <a href="#" class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span>Settings</span></a>
+            <a href="#" class="nav-item" data-page="help"><span class="nav-icon">?</span><span>Help</span></a>
         </nav>
-
-        <!-- CHAT HISTORY IS INSERTED BY APP.JS -->
-
         <div class="account-section">
-
-            <div class="account-profile">
-
-                <div class="account-avatar">A</div>
-
-                <div class="account-details">
-                    <span class="account-name">Your Account</span>
-                    <span class="account-label">Personal Workspace</span>
-                </div>
-
-                <button class="account-menu"
-                        type="button"
-                        aria-label="Account menu">⋮</button>
-
-            </div>
-
-            <div class="sidebar-footer-brand">
-                POWERED BY AEQIRO TECHNOLOGIES
-            </div>
-
+            <div class="sidebar-footer-brand">AEQIRO TECHNOLOGIES</div>
         </div>
-
     </aside>
 
     <!-- MAIN CONTENT -->
@@ -174,10 +90,10 @@
 
                 <div class="system-status">
                     <span class="status-indicator"></span>
-                    <span>ALL SYSTEMS AT A GLANCE</span>
+                    <span></span>
                 </div>
 
-                <div class="top-avatar">A</div>
+                
 
             </div>
 
@@ -186,58 +102,32 @@
         <!-- WORKSPACE -->
         <section class="workspace">
 
-            <!-- HOME DASHBOARD — REBUILT -->
-            <section class="home-page sentra-home" id="homePage">
-                <div class="home-intro">
-                    <div class="home-copy">
-                        <span class="home-kicker"><i></i> YOUR PERSONAL AI SPACE</span>
-                        <h1>What can we <span>create</span><br class="desktop-break"> today?</h1>
-                        <p>One workspace for ideas, conversations and creativity.</p>
-                        <div class="home-cta-row">
-                            <button class="home-cta-primary" type="button" data-page="chat"><span>✦</span> Start chatting <b>↗</b></button>
-                            <button class="home-cta-secondary" type="button" data-page="image">Open Image Studio <span>→</span></button>
-                        </div>
-                    </div>
-                    <div class="home-emblem" aria-hidden="true">
-                        <div class="emblem-orbit orbit-one"></div>
-                        <div class="emblem-orbit orbit-two"></div>
-                        <img src="assets/logo/logo.png" alt="">
-                    </div>
+            <!-- REFERENCE-MATCHED HOME -->
+            <section class="home-page reference-home" id="homePage">
+                <div class="reference-waves" aria-hidden="true">
+                    <img class="wave-left" src="assets/images/sentra-wave-left.png" alt="">
+                    <img class="wave-top" src="assets/images/sentra-wave-top.png" alt="">
                 </div>
-
-                <section class="home-tools-section" aria-labelledby="homeToolsTitle">
-                    <div class="home-section-head">
-                        <div><span class="home-section-kicker">YOUR WORKSPACE</span><h2 id="homeToolsTitle">Quick access</h2></div>
-                        <span class="home-section-note">Choose where to begin</span>
-                    </div>
-                    <div class="home-tools-grid">
-                        <button class="home-tool-card tool-chat" type="button" data-page="chat">
-                            <span class="tool-symbol">◈</span><span class="tool-open">↗</span>
-                            <strong>AI Chat</strong><small>Think through ideas and get answers.</small>
-                            <span class="tool-card-foot">OPEN WORKSPACE <b>→</b></span>
+                <div class="reference-reactor">
+                    <img src="assets/images/sentra-reactor.png" alt="SENTRA AI Reactor">
+                </div>
+                <section class="quick-action-panel" aria-labelledby="quickActionTitle">
+                    <h1 id="quickActionTitle">Quick Action!</h1>
+                    <div class="quick-action-grid">
+                        <button class="quick-action-card" type="button" data-page="chat">
+                            <strong>START<br>CHAT</strong><small>Talk with<br>SENTRA AI</small>
                         </button>
-                        <button class="home-tool-card tool-image" type="button" data-page="image">
-                            <span class="tool-symbol">▧</span><span class="tool-open">↗</span>
-                            <strong>Image Generation</strong><small>Turn a prompt into a new visual.</small>
-                            <span class="tool-card-foot">OPEN WORKSPACE <b>→</b></span>
+                        <button class="quick-action-card" type="button" data-page="image">
+                            <strong>GENERATE<br>IMAGE</strong><small>Turn ideas<br>into visuals</small>
                         </button>
-                        <button class="home-tool-card tool-understanding" type="button" data-page="understanding">
-                            <span class="tool-symbol">⌕</span><span class="tool-open">↗</span>
-                            <strong>Image Understanding</strong><small>Explore image analysis tools.</small>
-                            <span class="tool-card-foot">COMING SOON <b>·</b></span>
+                        <button class="quick-action-card" type="button" data-page="code">
+                            <strong>WRITE<br>CODE</strong><small>Build something<br>amazing</small>
                         </button>
-                        <button class="home-tool-card tool-history" type="button" data-page="history">
-                            <span class="tool-symbol">◷</span><span class="tool-open">↗</span>
-                            <strong>Chat History</strong><small>Find and continue past conversations.</small>
-                            <span class="tool-card-foot">VIEW HISTORY <b>→</b></span>
+                        <button class="quick-action-card" type="button" data-page="study">
+                            <strong>STUDY<br>HELPER</strong><small>Learn and<br>understand</small>
                         </button>
                     </div>
                 </section>
-
-                <div class="home-bottom-line">
-                    <span><img src="assets/logo/logo.png" alt=""> SENTRA AI</span>
-                    <span>AN INTELLIGENT WORKSPACE BY AEQIRO TECHNOLOGIES</span>
-                </div>
             </section>
 
             <!-- FEATURE WORKSPACE -->
