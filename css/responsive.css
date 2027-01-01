@@ -1450,3 +1450,55 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .mobile-nav-item small { font-size: 8px; }
   .mobile-nav-center { width: 42px; height: 42px; }
 }
+
+
+/* SENTRA AI — RESPONSIVE REFERENCE LAYOUT */
+@media (max-width: 900px) {
+  :root { --sidebar-width: 280px; }
+  .sidebar { top:0; bottom:0; left:0; width:min(280px,86vw); border-radius:0 18px 18px 0; transform:translateX(-110%); transition:transform .25s ease; }
+  .sidebar.open { transform:translateX(0); }
+  .main-content { width:100%; margin-left:0; }
+  .top-navigation { height:62px; padding:0 18px; }
+  .top-center,.desktop-page-label,.system-status { display:none; }
+  .mobile-brand { display:flex; align-items:center; gap:8px; color:#f1f6ff; font-size:13px; font-weight:800; letter-spacing:1px; }
+  .mobile-brand img { width:29px; height:29px; }
+  .menu-toggle { display:inline-flex; }
+  .workspace { padding:25px 22px 110px; }
+  .home-intro { min-height:285px; padding:34px 30px; }
+  .home-emblem { width:145px; height:145px; flex-basis:145px; margin-right:0; }
+  .home-emblem img { width:82px; height:82px; }
+}
+@media (max-width: 600px) {
+  .workspace { padding:19px 15px 100px; }
+  .home-intro { min-height:0; padding:29px 23px 31px; border-radius:17px; }
+  .home-copy h1 { margin-top:17px; font-size:37px; letter-spacing:-1.6px; }
+  .home-copy p { max-width:290px; font-size:12px; }
+  .home-emblem { display:none; }
+  .home-cta-row { gap:9px; margin-top:22px; }
+  .home-cta-primary,.home-cta-secondary { min-height:42px; padding:0 12px; font-size:10px; }
+  .home-section-head { align-items:flex-start; }
+  .home-section-head h2 { font-size:21px; }
+  .home-section-note { display:none; }
+  .home-tools-section { margin-top:32px; }
+  .home-tools-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .home-tool-card { min-height:177px; padding:15px 13px 12px; }
+  .tool-symbol { width:34px; height:34px; font-size:18px; }
+  .home-tool-card strong { margin-top:15px; font-size:11.5px; }
+  .home-tool-card small { font-size:9.5px; }
+  .tool-card-foot { font-size:7px; padding-top:13px; }
+  .home-bottom-line { margin-top:29px; font-size:7px; letter-spacing:.7px; }
+  .home-bottom-line span:last-child { max-width:52%; text-align:right; line-height:1.5; }
+  .feature-page { padding-bottom:20px; }
+  .feature-placeholder { padding:22px 17px; }
+  .mobile-bottom-nav {
+    position:fixed; z-index:40; left:0; right:0; bottom:0; height:72px;
+    display:flex; align-items:center; justify-content:space-around; padding:5px 8px calc(5px + env(safe-area-inset-bottom));
+    border-top:1px solid rgba(134,163,211,.17); background:rgba(7,14,31,.97); backdrop-filter:blur(18px);
+  }
+  .mobile-nav-item { width:20%; height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:0; background:transparent; color:#7185a6; }
+  .mobile-nav-item span { font-size:19px; line-height:1; }
+  .mobile-nav-item small { font-size:9px; }
+  .mobile-nav-item.active { color:var(--cyan); }
+  .mobile-nav-center { width:52px; height:52px; margin-top:-24px; display:grid; place-items:center; border:1px solid rgba(0,229,255,.45); border-radius:17px; background:linear-gradient(145deg,#14264a,#0b1530); box-shadow:0 0 22px rgba(0,229,255,.13); }
+  .mobile-nav-center img { width:34px; height:34px; object-fit:contain; }
+}
