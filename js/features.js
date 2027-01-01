@@ -51,6 +51,11 @@
     help: {
       title: "Help Center",
       description: "Get help using SENTRA AI."
+    },
+
+    history: {
+      title: "Chat History",
+      description: "View and continue your previous conversations."
     }
   });
 
@@ -71,13 +76,13 @@
 
     const status = document.createElement("p");
     status.className = "feature-status";
-    status.textContent = "This workspace is under development.";
 
-    wrapper.append(
-      heading,
-      description,
-      status
-    );
+    status.textContent =
+      feature === "history"
+        ? "Your saved conversations are available in the Chat History section of the sidebar."
+        : "This workspace is under development.";
+
+    wrapper.append(heading, description, status);
 
     container.replaceChildren(wrapper);
   }
