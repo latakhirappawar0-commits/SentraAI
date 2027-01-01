@@ -174,7 +174,7 @@
 
                 <div class="system-status">
                     <span class="status-indicator"></span>
-                    <span>WORKSPACE READY</span>
+                    <span>ALL SYSTEMS AT A GLANCE</span>
                 </div>
 
                 <div class="top-avatar">A</div>
@@ -186,182 +186,58 @@
         <!-- WORKSPACE -->
         <section class="workspace">
 
-            <!-- HOME DASHBOARD -->
-            <section class="home-page" id="homePage">
-
-                <!-- WELCOME -->
-                <section class="dashboard-welcome">
-
-                    <div class="welcome-content">
-
-                        <span class="welcome-label">
-                            <span class="welcome-label-dot"></span> YOUR AI WORKSPACE
-                        </span>
-
-                        <h1>
-                            Welcome to
-                            <span>SENTRA AI.</span>
-                        </h1>
-
-                        <p>
-                            Think clearly, create freely, and get more done
-                            with your AI workspace.
-                        </p>
-
-                        <div class="welcome-actions">
-                            <button class="welcome-primary" type="button" data-page="chat">
-                                <span>◈</span> Start a conversation <span>↗</span>
-                            </button>
-                            <button class="welcome-secondary" type="button" data-page="image">
-                                Open Image Studio
-                            </button>
+            <!-- HOME DASHBOARD — REBUILT -->
+            <section class="home-page sentra-home" id="homePage">
+                <div class="home-intro">
+                    <div class="home-copy">
+                        <span class="home-kicker"><i></i> YOUR PERSONAL AI SPACE</span>
+                        <h1>What can we <span>create</span><br class="desktop-break"> today?</h1>
+                        <p>One workspace for ideas, conversations and creativity.</p>
+                        <div class="home-cta-row">
+                            <button class="home-cta-primary" type="button" data-page="chat"><span>✦</span> Start chatting <b>↗</b></button>
+                            <button class="home-cta-secondary" type="button" data-page="image">Open Image Studio <span>→</span></button>
                         </div>
-
-                        <div class="welcome-tagline">
-                            THINK <span>•</span>
-                            CREATE <span>•</span>
-                            EXPLORE <span>•</span>
-                            INNOVATE
-                        </div>
-
                     </div>
-
-                    <div class="welcome-visual">
-                        <img src="assets/logo/logo.png"
-                             alt="SENTRA AI">
+                    <div class="home-emblem" aria-hidden="true">
+                        <div class="emblem-orbit orbit-one"></div>
+                        <div class="emblem-orbit orbit-two"></div>
+                        <img src="assets/logo/logo.png" alt="">
                     </div>
+                </div>
 
+                <section class="home-tools-section" aria-labelledby="homeToolsTitle">
+                    <div class="home-section-head">
+                        <div><span class="home-section-kicker">YOUR WORKSPACE</span><h2 id="homeToolsTitle">Quick access</h2></div>
+                        <span class="home-section-note">Choose where to begin</span>
+                    </div>
+                    <div class="home-tools-grid">
+                        <button class="home-tool-card tool-chat" type="button" data-page="chat">
+                            <span class="tool-symbol">◈</span><span class="tool-open">↗</span>
+                            <strong>AI Chat</strong><small>Think through ideas and get answers.</small>
+                            <span class="tool-card-foot">OPEN WORKSPACE <b>→</b></span>
+                        </button>
+                        <button class="home-tool-card tool-image" type="button" data-page="image">
+                            <span class="tool-symbol">▧</span><span class="tool-open">↗</span>
+                            <strong>Image Generation</strong><small>Turn a prompt into a new visual.</small>
+                            <span class="tool-card-foot">OPEN WORKSPACE <b>→</b></span>
+                        </button>
+                        <button class="home-tool-card tool-understanding" type="button" data-page="understanding">
+                            <span class="tool-symbol">⌕</span><span class="tool-open">↗</span>
+                            <strong>Image Understanding</strong><small>Explore image analysis tools.</small>
+                            <span class="tool-card-foot">COMING SOON <b>·</b></span>
+                        </button>
+                        <button class="home-tool-card tool-history" type="button" data-page="history">
+                            <span class="tool-symbol">◷</span><span class="tool-open">↗</span>
+                            <strong>Chat History</strong><small>Find and continue past conversations.</small>
+                            <span class="tool-card-foot">VIEW HISTORY <b>→</b></span>
+                        </button>
+                    </div>
                 </section>
 
-                <!-- QUICK ACCESS -->
-                <section class="dashboard-section">
-
-                    <div class="section-heading">
-
-                        <div>
-                            <span class="section-overline">
-                                GET STARTED
-                            </span>
-
-                            <h2>Quick Access</h2>
-                        </div>
-
-                        <span class="section-description">
-                            Your tools, one workspace
-                        </span>
-
-                    </div>
-
-                    <div class="action-grid">
-
-                        <button class="action-card"
-                                type="button"
-                                data-page="chat">
-
-                            <div class="action-icon cyan-icon">◈</div>
-
-                            <div class="action-title">AI Chat</div>
-
-                            <div class="action-description">
-                                Get instant answers.
-                            </div>
-
-                            <span class="action-arrow">↗</span>
-
-                        </button>
-
-                        <button class="action-card"
-                                type="button"
-                                data-page="image">
-
-                            <div class="action-icon purple-icon">▧</div>
-
-                            <div class="action-title">Image Generation</div>
-
-                            <div class="action-description">
-                                Turn your ideas into art.
-                            </div>
-
-                            <span class="action-arrow">↗</span>
-
-                        </button>
-
-                        <button class="action-card"
-                                type="button"
-                                data-page="understanding">
-
-                            <div class="action-icon blue-icon">⌕</div>
-
-                            <div class="action-title">Image Understanding</div>
-
-                            <div class="action-description">
-                                Image analysis — coming soon.
-                            </div>
-
-                            <span class="action-arrow">↗</span>
-
-                        </button>
-
-                        <button class="action-card"
-                                type="button"
-                                data-page="explore">
-
-                            <div class="action-icon violet-icon">✦</div>
-
-                            <div class="action-title">Explore More</div>
-
-                            <div class="action-description">
-                                Discover more tools.
-                            </div>
-
-                            <span class="action-arrow">↗</span>
-
-                        </button>
-
-                    </div>
-
-                </section>
-
-                <!-- BRAND INFORMATION -->
-                <section class="dashboard-info">
-
-                    <div class="info-card">
-
-                        <div class="info-card-icon">✦</div>
-
-                        <div>
-                            <h3>Smarter. Faster. Creative.</h3>
-
-                            <p>
-                                One intelligent workspace for
-                                conversations, creativity and learning.
-                            </p>
-                        </div>
-
-                    </div>
-
-                    <div class="info-card">
-
-                        <div class="info-card-icon">◇</div>
-
-                        <div>
-                            <h3>Powered by AEQIRO</h3>
-
-                            <p>
-                                Developed by AEQIRO Technologies.
-                            </p>
-                        </div>
-
-                    </div>
-
-                </section>
-
-                <footer class="dashboard-footer">
-                    SENTRA AI V1.0
-                    <span>•</span>
-                    DEVELOPED BY AEQIRO TECHNOLOGIES
-                </footer>
-
+                <div class="home-bottom-line">
+                    <span><img src="assets/logo/logo.png" alt=""> SENTRA AI</span>
+                    <span>AN INTELLIGENT WORKSPACE BY AEQIRO TECHNOLOGIES</span>
+                </div>
             </section>
 
             <!-- FEATURE WORKSPACE -->
