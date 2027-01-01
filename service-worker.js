@@ -6,7 +6,7 @@
 
 "use strict";
 
-const CACHE_NAME = "sentra-ai-v1-4";
+const CACHE_NAME = "sentra-ai-v1-5";
 
 const CORE_FILES = [
     "./",
@@ -26,7 +26,7 @@ const OPTIONAL_FILES = [
     "./assets/images/ui-reference.png",
     "./assets/images/sentra-reactor.png",
     "./assets/images/sentra-wave-left.png",
-    "./assets/images/sentra-wave-top.png"
+    "./assets/images/sentra-wave-top.png",\n    "./assets/images/sentra-reactor.png",\n    "./assets/images/hero-robot.png",\n    "./assets/images/sentra-brand-art.png",\n    "./assets/images/gallery-city.png",\n    "./assets/images/gallery-lion.png",\n    "./assets/images/gallery-mountain.png"
 ];
 
 /* INSTALL */
