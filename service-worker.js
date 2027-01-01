@@ -26,7 +26,12 @@ const OPTIONAL_FILES = [
     "./assets/images/ui-reference.png",
     "./assets/images/sentra-reactor.png",
     "./assets/images/sentra-wave-left.png",
-    "./assets/images/sentra-wave-top.png",\n    "./assets/images/sentra-reactor.png",\n    "./assets/images/hero-robot.png",\n    "./assets/images/sentra-brand-art.png",\n    "./assets/images/gallery-city.png",\n    "./assets/images/gallery-lion.png",\n    "./assets/images/gallery-mountain.png"
+    "./assets/images/sentra-wave-top.png",
+    "./assets/images/hero-robot.png",
+    "./assets/images/sentra-brand-art.png",
+    "./assets/images/gallery-city.png",
+    "./assets/images/gallery-lion.png",
+    "./assets/images/gallery-mountain.png"
 ];
 
 /* INSTALL */
