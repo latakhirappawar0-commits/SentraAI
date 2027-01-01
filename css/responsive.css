@@ -1312,3 +1312,108 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
     .action-card, .nav-item, .mobile-nav-center { transition: none !important; }
 }
+
+
+/* =========================================================
+   SENTRA AI V1.0 — RESPONSIVE REDESIGN FINISH
+========================================================= */
+
+@media (max-width: 1180px) and (min-width: 701px) {
+  .workspace { padding: 25px 24px 36px; }
+  .dashboard-welcome { min-height: 245px; padding: 32px; }
+  .welcome-visual { flex-basis: 145px; width: 145px; height: 145px; border-radius: 38px; }
+  .welcome-visual img { width: 100px; height: 100px; }
+  .action-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .action-card { min-height: 145px; }
+}
+
+@media (max-width: 700px) {
+  .main-content { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .top-navigation {
+    height: 60px;
+    padding: 0 15px;
+    background: rgba(3,8,23,.88);
+  }
+  .top-center, .desktop-page-label { display: none; }
+  .top-right { gap: 9px; }
+  .system-status { font-size: 8px; letter-spacing: .07em; }
+  .top-avatar { width: 31px; height: 31px; }
+  .workspace { padding: 17px 15px 27px; }
+  .dashboard-welcome {
+    min-height: 0;
+    display: block;
+    padding: 26px 21px 23px;
+    border-radius: 21px;
+  }
+  .welcome-content { max-width: 100%; }
+  .welcome-label { margin-bottom: 14px; font-size: 8px; }
+  .welcome-content h1 { max-width: 310px; font-size: clamp(31px, 9vw, 42px); line-height: 1.08; }
+  .welcome-content > p { max-width: 300px; margin-top: 12px; font-size: 12px; line-height: 1.65; }
+  .welcome-tagline { margin-top: 14px; font-size: 8px; }
+  .welcome-actions { gap: 8px; margin-top: 19px; }
+  .welcome-primary, .welcome-secondary { min-height: 41px; padding: 0 12px; font-size: 10px; }
+  .welcome-visual {
+    position: absolute;
+    right: 15px;
+    top: 18px;
+    width: 68px;
+    height: 68px;
+    min-width: 0;
+    border-radius: 20px;
+    opacity: .9;
+    transform: rotate(5deg);
+  }
+  .welcome-visual img { width: 47px; height: 47px; }
+  .dashboard-welcome::before { right: -160px; top: -220px; }
+  .dashboard-section { margin-top: 27px; }
+  .section-heading { align-items: end; gap: 8px; margin-bottom: 13px; }
+  .section-heading h2 { font-size: 20px; }
+  .section-description { max-width: 120px; text-align: right; font-size: 9px; }
+  .action-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .action-card { min-height: 143px; padding: 14px; border-radius: 14px; }
+  .action-icon { width: 34px; height: 34px; margin-bottom: 13px; border-radius: 10px; font-size: 17px; }
+  .action-title { font-size: 11px; line-height: 1.35; }
+  .action-description { font-size: 9px; line-height: 1.45; }
+  .action-arrow { top: 13px; right: 13px; }
+  .dashboard-info { grid-template-columns: 1fr; gap: 9px; margin-top: 13px; }
+  .info-card { min-height: 70px; padding: 13px; border-radius: 13px; }
+  .dashboard-footer { padding: 21px 0 3px; font-size: 7px; line-height: 1.7; }
+  .feature-topbar { min-height: 48px; }
+  .feature-brand { font-size: 8px; letter-spacing: .1em; }
+  .feature-content { padding-top: 13px; }
+  .mobile-bottom-nav {
+    min-height: calc(66px + env(safe-area-inset-bottom));
+    padding: 7px 9px calc(7px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(0,229,255,.12);
+    background: rgba(5,12,27,.96);
+    backdrop-filter: blur(20px);
+  }
+  .mobile-nav-item { color: #788ba8; }
+  .mobile-nav-item.active { color: var(--cyan); }
+  .mobile-nav-item span { font-size: 18px; }
+  .mobile-nav-item small { font-size: 9px; font-weight: 700; }
+  .mobile-nav-center {
+    width: 45px;
+    height: 45px;
+    margin-top: -19px;
+    border: 1px solid rgba(0,229,255,.34);
+    border-radius: 15px;
+    background: linear-gradient(145deg, rgba(0,229,255,.17), rgba(149,80,255,.22));
+    box-shadow: 0 7px 22px rgba(0,229,255,.12);
+  }
+  .mobile-nav-center img { width: 30px; height: 30px; object-fit: contain; }
+}
+
+@media (max-width: 390px) {
+  .workspace { padding-left: 11px; padding-right: 11px; }
+  .dashboard-welcome { padding: 23px 16px 20px; }
+  .welcome-content h1 { font-size: 30px; }
+  .welcome-visual { width: 57px; height: 57px; right: 12px; top: 15px; border-radius: 16px; }
+  .welcome-visual img { width: 39px; height: 39px; }
+  .welcome-primary, .welcome-secondary { padding: 0 9px; font-size: 9px; }
+  .action-card { min-height: 135px; padding: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-primary, .welcome-secondary, .action-card, .nav-item { transition: none !important; }
+}
