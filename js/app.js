@@ -1,6 +1,6 @@
 
 /* =====================================================
-   SENTRA AI V2 — Application Controller
+   SENTRA AI V1.0 — Application Controller
    Developed by AEQIRO Technologies
    Owner & Founder: Aarush Khandare
 ===================================================== */
@@ -13,7 +13,7 @@
   const STORAGE_KEY = "sentra_ai_v2_conversations";
 
   const IMAGE_GENERATION_ENABLED = true;
-  const IMAGE_UNDERSTANDING_ENABLED = true;
+  const IMAGE_UNDERSTANDING_ENABLED = false;
 
   const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
 
