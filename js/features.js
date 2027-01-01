@@ -37,6 +37,16 @@
       note: "You can use AI Chat for topic explanations and learning questions.",
       actions: [["Start learning in Chat", "chat"], ["Explore tools", "explore"]]
     },
+    history: {
+      title: "Chat History",
+      eyebrow: "YOUR CONVERSATIONS",
+      description: "Return to a saved conversation or review your recent chats.",
+      status: "Available",
+      statusType: "active",
+      detail: "Your conversations are stored locally in this browser. Select a conversation to continue where you left off.",
+      note: "Clearing this browser's site data may remove locally stored conversations.",
+      actions: [["Start a new chat", "chat"], ["Back to Home", "home"]]
+    },
     explore: {
       title: "Explore SENTRA",
       eyebrow: "YOUR TOOL DIRECTORY",
