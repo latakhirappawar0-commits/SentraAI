@@ -1482,7 +1482,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
  .reference-reactor{top:14%;width:min(72vw,300px);height:min(72vw,300px)}
  .quick-action-panel{top:auto;bottom:28px;width:calc(100% - 30px);min-height:0;padding:14px 14px 18px;border-radius:25px}
  .quick-action-panel h1{font-size:21px;margin-bottom:12px}
- .quick-action-grid{gap:9px}
+ .quick-action-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
  .quick-action-card{min-height:112px;padding:12px 4px 9px;border-radius:27px;gap:7px}
  .quick-action-card strong{font-size:12px}
  .quick-action-card small{font-size:9px}
