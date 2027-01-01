@@ -1,145 +1,169 @@
 
 /* =========================================
-   SENTRA AI V1.0 — Service Worker
+   SENTRA AI V2 — Service Worker
    Developed by AEQIRO Technologies
 ========================================= */
 
 "use strict";
 
-const CACHE_NAME = "sentra-ai-v1-2";
+const CACHE_NAME = "sentra-ai-v2-1";
 
 const CORE_FILES = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./css/style.css",
-  "./css/responsive.css",
-  "./js/features.js",
-  "./js/api.js",
-  "./js/app.js"
+    "./",
+    "./index.html",
+    "./manifest.json",
+    "./css/style.css",
+    "./css/responsive.css",
+    "./js/features.js",
+    "./js/api.js",
+    "./js/app.js"
 ];
 
 const OPTIONAL_FILES = [
-  "./assets/logo/logo.png",
-  "./assets/icons/icon-192.png",
-  "./assets/icons/icon-512.png",
-  "./assets/images/ui-reference.png",
-  "./assets/images/sentra-reactor.png",
-  "./assets/images/sentra-wave-left.png",
-  "./assets/images/sentra-wave-top.png"
+    "./assets/logo/logo.png",
+    "./assets/icons/icon-192.png",
+    "./assets/icons/icon-512.png",
+    "./assets/images/ui-reference.png",
+    "./assets/images/sentra-reactor.png",
+    "./assets/images/sentra-wave-left.png",
+    "./assets/images/sentra-wave-top.png"
 ];
 
 /* INSTALL */
+
 self.addEventListener("install", event => {
-  event.waitUntil(
-    (async () => {
-      const cache = await caches.open(CACHE_NAME);
 
-      // Cache required application files.
-      await cache.addAll(CORE_FILES);
+    event.waitUntil(
+        (async () => {
 
-      // Cache optional assets without blocking installation.
-      await Promise.all(
-        OPTIONAL_FILES.map(async file => {
-          try {
-            await cache.add(file);
-          } catch {
-            console.warn("Optional asset unavailable:", file);
-          }
-        })
-      );
+            const cache = await caches.open(CACHE_NAME);
 
-      await self.skipWaiting();
-    })()
-  );
+            await cache.addAll(CORE_FILES);
+
+            await Promise.all(
+                OPTIONAL_FILES.map(async file => {
+
+                    try {
+                        await cache.add(file);
+                    } catch (error) {
+                        console.warn(
+                            "Optional asset unavailable:",
+                            file
+                        );
+                    }
+
+                })
+            );
+
+            await self.skipWaiting();
+
+        })()
+    );
+
 });
 
 /* ACTIVATE */
+
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    (async () => {
-      const keys = await caches.keys();
 
-      await Promise.all(
-        keys
-          .filter(key =>
-            key.startsWith("sentra-ai-") &&
-            key !== CACHE_NAME
-          )
-          .map(key => caches.delete(key))
-      );
+    event.waitUntil(
+        (async () => {
 
-      await self.clients.claim();
-    })()
-  );
+            const keys = await caches.keys();
+
+            await Promise.all(
+                keys
+                    .filter(key =>
+                        key.startsWith("sentra-ai-") &&
+                        key !== CACHE_NAME
+                    )
+                    .map(key => caches.delete(key))
+            );
+
+            await self.clients.claim();
+
+        })()
+    );
+
 });
 
 /* FETCH */
+
 self.addEventListener("fetch", event => {
-  const request = event.request;
 
-  // Handle GET requests only.
-  if (request.method !== "GET") return;
+    const request = event.request;
 
-  const url = new URL(request.url);
+    if (request.method !== "GET") return;
 
-  // Only handle requests from this website.
-  if (url.origin !== self.location.origin) return;
+    const url = new URL(request.url);
 
-  // Never cache Netlify backend functions.
-  if (url.pathname.startsWith("/.netlify/functions/")) {
-    return;
-  }
+    if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    (async () => {
-      try {
-        const response = await fetch(request);
+    if (
+        url.pathname.includes("/.netlify/functions/")
+    ) {
+        return;
+    }
 
-        // Cache successful same-origin responses.
-        if (
-          response.ok &&
-          response.type === "basic"
-        ) {
-          const cache = await caches.open(CACHE_NAME);
+    event.respondWith(
+        (async () => {
 
-          await cache.put(
-            request,
-            response.clone()
-          );
-        }
+            try {
 
-        return response;
+                const response = await fetch(request);
 
-      } catch (error) {
-        // Try the cached version.
-        const cachedResponse = await caches.match(request);
+                if (
+                    response.ok &&
+                    response.type === "basic"
+                ) {
 
-        if (cachedResponse) {
-          return cachedResponse;
-        }
+                    const cache = await caches.open(CACHE_NAME);
 
-        // Offline navigation fallback.
-        if (request.mode === "navigate") {
-          const offlinePage = await caches.match("./index.html");
+                    await cache.put(
+                        request,
+                        response.clone()
+                    );
 
-          if (offlinePage) {
-            return offlinePage;
-          }
-        }
+                }
 
-        return new Response(
-          request.mode === "navigate"
-            ? "SENTRA AI is currently unavailable offline. Please reconnect."
-            : "Resource unavailable offline.",
-          {
-            status: 503,
-            headers: {
-              "Content-Type": "text/plain; charset=utf-8"
+                return response;
+
+            } catch (error) {
+
+                const cachedResponse =
+                    await caches.match(request);
+
+                if (cachedResponse) {
+                    return cachedResponse;
+                }
+
+                if (request.mode === "navigate") {
+
+                    const offlinePage =
+                        await caches.match("./index.html");
+
+                    if (offlinePage) {
+                        return offlinePage;
+                    }
+
+                }
+
+                return new Response(
+                    request.mode === "navigate"
+                        ? "SENTRA AI is currently unavailable offline. Please reconnect."
+                        : "Resource unavailable offline.",
+                    {
+                        status: 503,
+                        headers: {
+                            "Content-Type":
+                                "text/plain; charset=utf-8"
+                        }
+                    }
+                );
+
             }
-          }
-        );
-      }
-    })()
-  );
+
+        })()
+    );
+
 });
