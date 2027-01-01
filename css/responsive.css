@@ -1501,3 +1501,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
  .quick-action-card strong{font-size:10.5px}
  .quick-action-card small{font-size:8px}
 }
+
+/* MOBILE CANVAS ALIGNMENT */
+@media(max-width:760px){
+ .top-navigation{height:62px;min-height:62px}
+ .top-center{left:0;right:0;top:0;height:62px;justify-content:center}
+ .reference-reactor{left:50%;top:14%}
+ .quick-action-panel{left:50%}
+}
