@@ -15,6 +15,10 @@
       title: "Generate Image",
       description: "Create images using AI."
     },
+    understanding: {
+      title: "Image Understanding",
+      description: "Ask questions about an image and understand its contents."
+    },
     code: {
       title: "Code Workspace",
       description: "Build, review and understand code with AI assistance."
@@ -82,7 +86,9 @@
     const status = document.createElement("div");
     status.className = "feature-status";
     status.setAttribute("role", "status");
-    status.textContent = "This workspace is being developed. The available tools below are ready to use.";
+    status.textContent = feature === "understanding"
+      ? "Image Understanding is currently disabled on the server. Image Generation is available in the Image Studio."
+      : "This workspace is being developed. The available tools below are ready to use.";
 
     const actions = document.createElement("div");
     actions.className = "feature-launch-grid";
@@ -93,7 +99,9 @@
 
     const note = document.createElement("p");
     note.className = "feature-placeholder-note";
-    note.textContent = "Your existing chat, saved conversations and image generation remain available.";
+    note.textContent = feature === "understanding"
+      ? "This screen is informational only; it does not send images or enable analysis."
+      : "Your existing chat, saved conversations and image generation remain available.";
 
     wrapper.append(eyebrow, heading, description, status, actions, note);
     container.replaceChildren(wrapper);
