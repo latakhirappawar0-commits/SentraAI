@@ -1,6 +1,5 @@
-
 /* =====================================================
-   SENTRA AI V2 — Feature Workspace Definitions
+   SENTRA AI V1.0 — Feature Workspace Definitions
    Developed by AEQIRO Technologies
 ===================================================== */
 
@@ -12,52 +11,52 @@
       title: "Start Chat",
       description: "Chat with SENTRA AI."
     },
-
     image: {
       title: "Generate Image",
       description: "Create images using AI."
     },
-
     code: {
-      title: "Write Code",
-      description: "Build and understand code."
+      title: "Code Workspace",
+      description: "Build, review and understand code with AI assistance."
     },
-
     study: {
       title: "Study Helper",
-      description: "Learn and understand new topics."
+      description: "Break down difficult topics and make learning easier."
     },
-
     tools: {
       title: "AI Tools",
-      description: "Explore useful AI tools."
+      description: "A focused place for the tools available in SENTRA AI."
     },
-
     explore: {
-      title: "Explore",
-      description: "Explore the SENTRA AI workspace."
+      title: "Explore SENTRA",
+      description: "Discover the capabilities of your AI workspace."
     },
-
     analytics: {
-      title: "Analytics",
-      description: "Workspace analytics."
+      title: "Workspace Analytics",
+      description: "A future overview of your SENTRA AI activity."
     },
-
     settings: {
       title: "Settings",
-      description: "Manage your preferences."
+      description: "Preferences and workspace controls."
     },
-
     help: {
       title: "Help Center",
-      description: "Get help using SENTRA AI."
+      description: "Guidance for using SENTRA AI."
     },
-
     history: {
       title: "Chat History",
       description: "View and continue your previous conversations."
     }
   });
+
+  function createAction(label, page, className) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.dataset.page = page;
+    button.textContent = label;
+    return button;
+  }
 
   function renderPlaceholder(feature, container) {
     if (!container) return;
@@ -65,25 +64,38 @@
     const details = featureDetails[feature];
     if (!details) return;
 
-    const wrapper = document.createElement("div");
-    wrapper.className = "feature-placeholder";
+    const wrapper = document.createElement("section");
+    wrapper.className = "feature-placeholder feature-coming-soon";
+    wrapper.setAttribute("aria-labelledby", "featureWorkspaceTitle");
+
+    const eyebrow = document.createElement("span");
+    eyebrow.className = "feature-placeholder-eyebrow";
+    eyebrow.textContent = "SENTRA AI WORKSPACE";
 
     const heading = document.createElement("h2");
+    heading.id = "featureWorkspaceTitle";
     heading.textContent = details.title;
 
     const description = document.createElement("p");
     description.textContent = details.description;
 
-    const status = document.createElement("p");
+    const status = document.createElement("div");
     status.className = "feature-status";
+    status.setAttribute("role", "status");
+    status.textContent = "This workspace is being developed. The available tools below are ready to use.";
 
-    status.textContent =
-      feature === "history"
-        ? "Your saved conversations are available in the Chat History section of the sidebar."
-        : "This workspace is under development.";
+    const actions = document.createElement("div");
+    actions.className = "feature-launch-grid";
+    actions.append(
+      createAction("Open AI Chat", "chat", "feature-launch-card"),
+      createAction("Open Image Studio", "image", "feature-launch-card")
+    );
 
-    wrapper.append(heading, description, status);
+    const note = document.createElement("p");
+    note.className = "feature-placeholder-note";
+    note.textContent = "Your existing chat, saved conversations and image generation remain available.";
 
+    wrapper.append(eyebrow, heading, description, status, actions, note);
     container.replaceChildren(wrapper);
   }
 
@@ -91,5 +103,4 @@
     featureDetails,
     renderPlaceholder
   });
-
 })();
