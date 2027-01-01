@@ -17,35 +17,35 @@
     },
     understanding: {
       title: "Image Understanding",
-      description: "Ask questions about an image and understand its contents."
+      description: "Check the availability of image analysis in SENTRA AI."
     },
     code: {
       title: "Code Workspace",
-      description: "Build, review and understand code with AI assistance."
+      description: "Code Assistant is planned for a future SENTRA AI update."
     },
     study: {
       title: "Study Helper",
-      description: "Break down difficult topics and make learning easier."
+      description: "Study Helper is planned for a future SENTRA AI update."
     },
     tools: {
       title: "AI Tools",
-      description: "A focused place for the tools available in SENTRA AI."
+      description: "A focused directory for current and upcoming SENTRA AI tools."
     },
     explore: {
       title: "Explore SENTRA",
-      description: "Discover the capabilities of your AI workspace."
+      description: "Explore the tools currently available in your AI workspace."
     },
     analytics: {
       title: "Workspace Analytics",
-      description: "A future overview of your SENTRA AI activity."
+      description: "Workspace analytics are planned for a future update."
     },
     settings: {
       title: "Settings",
-      description: "Preferences and workspace controls."
+      description: "Workspace preferences will be available in a future update."
     },
     help: {
       title: "Help Center",
-      description: "Guidance for using SENTRA AI."
+      description: "Quick guidance for the currently available SENTRA AI features."
     },
     history: {
       title: "Chat History",
@@ -87,8 +87,8 @@
     status.className = "feature-status";
     status.setAttribute("role", "status");
     status.textContent = feature === "understanding"
-      ? "Image Understanding is currently disabled on the server. Image Generation is available in the Image Studio."
-      : "This workspace is being developed. The available tools below are ready to use.";
+      ? "Image Understanding is currently unavailable because its server feature flag is off. No image analysis request will be sent."
+      : "This workspace is not available yet. Use one of the active tools below in the meantime.";
 
     const actions = document.createElement("div");
     actions.className = "feature-launch-grid";
@@ -100,8 +100,8 @@
     const note = document.createElement("p");
     note.className = "feature-placeholder-note";
     note.textContent = feature === "understanding"
-      ? "This screen is informational only; it does not send images or enable analysis."
-      : "Your existing chat, saved conversations and image generation remain available.";
+      ? "Availability: disabled. Image uploads are not processed in this workspace."
+      : "Available now: AI Chat, saved conversations and Image Generation. Other workspaces will be enabled in later updates.";
 
     wrapper.append(eyebrow, heading, description, status, actions, note);
     container.replaceChildren(wrapper);
