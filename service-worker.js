@@ -6,7 +6,7 @@
 
 "use strict";
 
-const CACHE_NAME = "sentra-ai-v1-6";
+const CACHE_NAME = "sentra-ai-v1-7";
 
 const CORE_FILES = [
     "./",
@@ -14,6 +14,7 @@ const CORE_FILES = [
     "./manifest.json",
     "./css/style.css",
     "./css/responsive.css",
+    "./css/reference.css",
     "./js/features.js",
     "./js/api.js",
     "./js/app.js"
