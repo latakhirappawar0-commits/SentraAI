@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "sentra-ai-v1-10";
+const CACHE_NAME = "sentra-ai-v1-11";
 const CORE_FILES = [
   "./","./index.html","./manifest.json","./css/new-ui.css",
   "./js/features.js","./js/api.js","./js/app.js"
@@ -10,7 +10,9 @@ const OPTIONAL_FILES = [
   "./assets/aeqiro-badge.png","./assets/version-badge.png","./assets/gallery-samples.png",
   "./assets/feature-cards.png","./assets/input-bar.png","./assets/button-generate.png",
   "./assets/button-view-more.png","./assets/ui-icons.png","./assets/wave-overlay.png",
-  "./assets/icon-192.png","./assets/icon-512.png"
+  "./assets/icon-192.png","./assets/icon-512.png",
+  "./assets/feature-card-1.png","./assets/feature-card-2.png","./assets/feature-card-3.png","./assets/feature-card-4.png",
+  "./assets/gallery-1.png","./assets/gallery-2.png","./assets/gallery-3.png","./assets/gallery-4.png","./assets/input-toolbar.png"
 ]
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
