@@ -62,14 +62,18 @@
           <div class="dashboard-powered">by <strong>AEQIRO Technologies</strong></div>
         </section>
         <section class="dashboard-welcome"><p>Welcome to</p><h1>SENTRA <span>AI</span></h1><p class="dashboard-subtitle">Your Ultimate AI Assistant</p></section>
-        <button class="dashboard-ask" type="button" data-page="chat"><span class="ask-sparkle">✦</span><span>Ask anything...</span><span class="ask-arrow">➜</span></button>
+        <form class="dashboard-ask" id="homeAskForm" autocomplete="off">
+  <span class="ask-sparkle" aria-hidden="true">✦</span>
+  <input id="homeAskInput" type="text" maxlength="2000" placeholder="Ask anything..." aria-label="Ask SENTRA AI anything">
+  <button class="ask-arrow" type="submit" aria-label="Send message">➜</button>
+</form>
         <section class="quick-section" aria-labelledby="quickActionTitle">
           <div class="section-heading"><div><span class="section-kicker">GET STARTED</span><h2 id="quickActionTitle">Choose your workspace</h2></div></div>
           <div class="quick-action-grid">
-            <button class="quick-action-card cyan-card" type="button" data-page="chat"><span class="action-symbol">▤</span><strong>AI Chat</strong><small>Get instant answers</small><span class="card-arrow">↗</span></button>
-            <button class="quick-action-card purple-card" type="button" data-page="image"><span class="action-symbol">▧</span><strong>Image Generation</strong><small>Turn ideas into art</small><span class="card-arrow">↗</span></button>
-            <button class="quick-action-card cyan-card" type="button" data-page="understanding"><span class="action-symbol">⌕</span><strong>Image Understanding</strong><small>Analyze anything</small><span class="card-arrow">↗</span></button>
-            <button class="quick-action-card purple-card" type="button" data-page="explore"><span class="action-symbol">✧</span><strong>Explore More</strong><small>Discover more tools</small><span class="card-arrow">↗</span></button>
+            <button class="quick-action-card card-chat" type="button" data-page="chat" aria-label="AI Chat — Get instant answers"></button>
+            <button class="quick-action-card card-image" type="button" data-page="image" aria-label="Image Generation — Turn ideas into art"></button>
+            <button class="quick-action-card card-understanding" type="button" data-page="understanding" aria-label="Image Understanding — Analyze anything"></button>
+            <button class="quick-action-card card-explore" type="button" data-page="explore" aria-label="Explore More — Discover more tools"></button>
           </div>
         </section>
         <footer class="home-footer"><span>© 2027 SENTRA AI</span><span>POWERED BY AEQIRO TECHNOLOGIES</span></footer>
