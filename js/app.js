@@ -1719,8 +1719,13 @@
 
       <div class="sentra-image-gallery">
         <h2>Explore creations</h2>
-        <img src="assets/gallery-samples.png" alt="SENTRA AI image generation examples">
-        <span class="view-more-art" aria-label="More example creations"></span>
+        <div class="sentra-gallery-grid" aria-label="Example image creations">
+          <img src="assets/gallery-1.png" alt="Lion artwork" loading="lazy">
+          <img src="assets/gallery-2.png" alt="Neon city artwork" loading="lazy">
+          <img src="assets/gallery-3.png" alt="Mountain artwork" loading="lazy">
+          <img src="assets/gallery-4.png" alt="Fantasy tree artwork" loading="lazy">
+        </div>
+        <button class="view-more-art" type="button" aria-label="View more creations"></button>
       </div>
 
       <div class="sentra-image-edit-panel">
