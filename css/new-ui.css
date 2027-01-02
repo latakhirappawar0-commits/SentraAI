@@ -326,7 +326,7 @@ img{display:block;max-width:100%}
 #sentraGenerateButton{width:240px;height:55px;padding:0;border:0;border-radius:28px;background:url('../assets/button-generate.png') center/100% 100% no-repeat;color:transparent;font-size:0}
 .sentra-image-gallery{margin-top:22px}
 .sentra-image-gallery img{display:block;width:100%;height:auto;max-height:150px;object-fit:contain;border-radius:12px}
-.sentra-image-gallery button{width:120px;height:48px;border:0;background:url('../assets/button-view-more.png') center/100% 100% no-repeat;color:transparent;font-size:0}
+.sentra-image-gallery .view-more-art{display:block;width:120px;height:48px;background:url('../assets/button-view-more.png') center/100% 100% no-repeat}
 @media(max-width:700px){
  .dashboard-brand-panel{min-height:205px}
  .dashboard-logo{width:145px;height:125px}
