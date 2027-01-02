@@ -1601,12 +1601,16 @@
       }
 
       #sentraGenerateButton {
-        padding: 12px 20px;
-        border: 1px solid var(--cyan);
-        border-radius: 9px;
-        background: rgba(0,229,255,.1);
-        color: var(--cyan);
-        font-weight: bold;
+        min-width: 240px;
+        min-height: 55px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 12px;
+        background: url("assets/button-generate.png") center / 100% 100% no-repeat;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 800;
+        text-shadow: 0 1px 5px rgba(0,0,0,.65);
         cursor: pointer;
       }
 
