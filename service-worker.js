@@ -1,14 +1,17 @@
 "use strict";
-const CACHE_NAME = "sentra-ai-v1-9";
+const CACHE_NAME = "sentra-ai-v1-10";
 const CORE_FILES = [
   "./","./index.html","./manifest.json","./css/new-ui.css",
   "./js/features.js","./js/api.js","./js/app.js"
 ];
 const OPTIONAL_FILES = [
   "./assets/logo.png","./assets/hero-robot.png","./assets/sentra-brain.png",
-  "./assets/sentra-bg.png","./assets/sentra-wave-bg.png","./assets/aeqiro-badge.png",
-  "./assets/gallery-samples.png","./assets/icon-192.png","./assets/icon-512.png"
-];
+  "./assets/sentra-bg.png","./assets/sentra-wave-bg.png","./assets/sentra-reactor.png",
+  "./assets/aeqiro-badge.png","./assets/version-badge.png","./assets/gallery-samples.png",
+  "./assets/feature-cards.png","./assets/input-bar.png","./assets/button-generate.png",
+  "./assets/button-view-more.png","./assets/ui-icons.png","./assets/wave-overlay.png",
+  "./assets/icon-192.png","./assets/icon-512.png"
+]
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE_NAME);
