@@ -16,14 +16,6 @@
   <link rel="stylesheet" href="css/new-ui.css">
 </head>
 <body>
-<header class="brand-banner" aria-label="SENTRA AI by AEQIRO Technologies">
-  <div class="banner-mark"><img src="assets/logo.png" alt="SENTRA AI logo"></div>
-  <div class="banner-product"><div class="banner-name">SENTRA <span>AI</span><b>V1.0</b></div><div class="banner-motto">Smarter. Faster. Creative.</div></div>
-  <div class="banner-divider"></div>
-  <div class="banner-parent"><span class="banner-by">by</span><span class="aeqiro-symbol">A</span><span class="aeqiro-name">AEQIRO<small>Technologies</small></span></div>
-  <div class="banner-tagline">Build a Smarter Tomorrow<br>with <strong>SENTRA AI</strong></div>
-  <img class="banner-robot" src="assets/hero-robot.png" alt="">
-</header>
 <div class="app-container">
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
   <aside class="sidebar" id="sidebar">
@@ -54,46 +46,31 @@
     <header class="top-navigation">
       <div class="top-left">
         <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
-        <div class="mobile-brand"><img src="assets/logo.png" alt=""><span>SENTRA <b>AI</b></span></div>
       </div>
+      <div class="mobile-brand"><img src="assets/logo.png" alt=""><span>SENTRA <b>AI</b></span></div>
+      <button class="notification-button" type="button" aria-label="Notifications">♧</button>
       <div class="top-center">THINK <i>•</i> PLAN <i>•</i> CREATE <i>•</i> ACHIEVE</div>
       <div class="top-right"><span class="system-status"><span class="status-indicator"></span> SYSTEM READY</span><span class="version-pill">V1.0</span></div>
     </header>
 
     <section class="workspace">
-      <section class="home-page" id="homePage">
-        <div class="home-waves" aria-hidden="true"><img src="assets/sentra-wave-bg.png" alt=""></div>
-        <div class="welcome-line"><span class="eyebrow"><i></i> YOUR AI CREATIVE WORKSPACE</span><span class="welcome-date">SMARTER. FASTER. CREATIVE.</span></div>
-
-        <section class="hero-panel">
-          <div class="hero-copy">
-            <div class="hero-kicker">WELCOME TO THE NEXT LEVEL</div>
-            <h1>Ideas into <span>reality.</span></h1>
-            <p>Meet your intelligent workspace. Ask questions, create visuals and explore what AI can do.</p>
-            <button class="primary-cta" type="button" data-page="chat">Start a conversation <span>↗</span></button>
-            <div class="hero-footnote"><span class="pulse-dot"></span> YOUR CREATIVE ASSISTANT IS READY</div>
-          </div>
-          <div class="hero-art">
-            <img class="hero-robot" src="assets/logo.png" alt="SENTRA AI logo">
-            
-            <div class="hero-art-glow"></div>
-          </div>
-          <div class="hero-bottom-line"></div>
+            <section class="home-page" id="homePage">
+        <section class="dashboard-brand-panel">
+          <img class="dashboard-logo" src="assets/logo.png" alt="SENTRA AI logo">
+          <div class="dashboard-brand-name">SENTRA <span>AI</span><b>V1.0</b></div>
+          <div class="dashboard-tagline">Smarter. Faster. Creative.</div>
+          <div class="dashboard-powered">by <strong>AEQIRO Technologies</strong></div>
         </section>
-
+        <section class="dashboard-welcome"><p>Welcome to</p><h1>SENTRA <span>AI</span></h1><p class="dashboard-subtitle">Your Ultimate AI Assistant</p></section>
+        <button class="dashboard-ask" type="button" data-page="chat"><span class="ask-sparkle">✦</span><span>Ask anything...</span><span class="ask-arrow">➜</span></button>
         <section class="quick-section" aria-labelledby="quickActionTitle">
-          <div class="section-heading"><div><span class="section-kicker">GET STARTED</span><h2 id="quickActionTitle">What would you like to create?</h2></div><span class="section-note">CHOOSE A WORKSPACE</span></div>
+          <div class="section-heading"><div><span class="section-kicker">GET STARTED</span><h2 id="quickActionTitle">Choose your workspace</h2></div></div>
           <div class="quick-action-grid">
-            <button class="quick-action-card cyan-card" type="button" data-page="chat"><span class="action-symbol">▤</span><strong>AI Chat</strong><small>Get instant answers.</small><span class="card-arrow">↗</span></button>
-            <button class="quick-action-card purple-card" type="button" data-page="image"><span class="action-symbol">▧</span><strong>Image Generation</strong><small>Turn ideas into art.</small><span class="card-arrow">↗</span></button>
-            <button class="quick-action-card cyan-card" type="button" data-page="understanding"><span class="action-symbol">⌕</span><strong>Image Understanding</strong><small>Analyze anything.</small><span class="card-arrow">↗</span></button>
-            <button class="quick-action-card purple-card" type="button" data-page="explore"><span class="action-symbol">✧</span><strong>Explore More</strong><small>Discover the power of AI.</small><span class="card-arrow">↗</span></button>
+            <button class="quick-action-card cyan-card" type="button" data-page="chat"><span class="action-symbol">▤</span><strong>AI Chat</strong><small>Get instant answers</small><span class="card-arrow">↗</span></button>
+            <button class="quick-action-card purple-card" type="button" data-page="image"><span class="action-symbol">▧</span><strong>Image Generation</strong><small>Turn ideas into art</small><span class="card-arrow">↗</span></button>
+            <button class="quick-action-card cyan-card" type="button" data-page="understanding"><span class="action-symbol">⌕</span><strong>Image Understanding</strong><small>Analyze anything</small><span class="card-arrow">↗</span></button>
+            <button class="quick-action-card purple-card" type="button" data-page="explore"><span class="action-symbol">✧</span><strong>Explore More</strong><small>Discover more tools</small><span class="card-arrow">↗</span></button>
           </div>
-        </section>
-
-        <section class="inspiration-section">
-          <div class="section-heading"><div><span class="section-kicker">A LITTLE INSPIRATION</span><h2>Imagine what’s possible.</h2></div><button class="text-link" type="button" data-page="image">Create with AI <span>→</span></button></div>
-          <img class="gallery-strip" src="assets/gallery-samples.png" alt="AI artwork examples: a lion, a futuristic city, a mountain landscape and a glowing tree">
         </section>
         <footer class="home-footer"><span>© 2027 SENTRA AI</span><span>POWERED BY AEQIRO TECHNOLOGIES</span></footer>
       </section>
