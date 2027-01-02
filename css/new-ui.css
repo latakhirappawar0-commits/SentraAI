@@ -160,3 +160,50 @@ img{display:block;max-width:100%}
  .mobile-nav-center img{width:37px;height:37px;object-fit:contain}
 }
 @media(max-width:380px){.hero-copy h1{font-size:31px}.hero-panel{min-height:370px}.system-status{font-size:7px}.quick-action-card{padding:10px}}
+
+/* Reference-matched desktop brand banner */
+.brand-banner{height:184px;position:relative;display:flex;align-items:center;gap:22px;padding:14px 28px;overflow:hidden;background:#02091d url('../assets/wave-overlay.png') center/cover no-repeat;border-bottom:1px solid rgba(0,198,255,.4);isolation:isolate}
+.brand-banner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,8,25,.08),rgba(2,8,25,.12) 55%,rgba(2,8,25,.18));z-index:-1}
+.banner-mark{width:145px;flex:0 0 145px;display:flex;align-items:center;justify-content:center}
+.banner-mark img{width:130px;height:132px;object-fit:contain;filter:drop-shadow(0 0 15px rgba(0,199,255,.22))}
+.banner-product{min-width:365px}
+.banner-name{font:italic 800 49px/.95 'Space Grotesk',sans-serif;letter-spacing:-2px;white-space:nowrap}
+.banner-name span{background:linear-gradient(90deg,#00e5ff,#a43cff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.banner-name b{display:inline-block;vertical-align:middle;margin-left:8px;padding:6px 9px;border-radius:8px;background:linear-gradient(100deg,#702aff,#c000e8);font:800 13px 'DM Sans',sans-serif;letter-spacing:0}
+.banner-motto{margin:9px 0 0 15px;color:#8cefff;font:700 15px 'Space Grotesk',sans-serif;letter-spacing:4px}
+.banner-divider{height:105px;width:1px;background:rgba(154,189,232,.5)}
+.banner-parent{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.banner-by{font-size:15px;color:#fff}
+.aeqiro-symbol{font:800 58px/.9 'Space Grotesk',sans-serif;color:#00dfff;text-shadow:0 0 15px rgba(0,208,255,.5);transform:skew(-10deg)}
+.aeqiro-name{font:700 21px 'Space Grotesk',sans-serif;color:#f4f7ff}
+.aeqiro-name small{display:block;font:400 13px 'DM Sans',sans-serif;margin-top:2px}
+.banner-tagline{margin-left:auto;position:relative;z-index:2;color:#bceaff;font:italic 500 15px/1.55 'Space Grotesk',sans-serif;white-space:nowrap}
+.banner-tagline strong{color:#00e5ff}
+.banner-robot{position:absolute;right:0;top:-47px;height:265px;width:270px;object-fit:contain;object-position:center top;opacity:.92;pointer-events:none;z-index:0;mask-image:linear-gradient(90deg,transparent 0%,black 22%)}
+.sidebar{top:184px;height:calc(100vh - 184px)}
+.main-content{min-height:calc(100vh - 184px)}
+.workspace{min-height:calc(100vh - 246px)}
+.hero-panel{min-height:280px}
+.hero-art{inset:0 2% 0 58%;display:flex;align-items:center;justify-content:center}
+.hero-robot{right:10%;bottom:5%;height:76%;max-width:70%;object-fit:contain;filter:drop-shadow(0 0 30px rgba(0,150,255,.25))}
+.hero-brain{display:none}
+.hero-art-glow{right:20%;bottom:-55px}
+@media(max-width:1050px){
+ .brand-banner{height:150px;gap:13px;padding:10px 16px}
+ .banner-mark{width:100px;flex-basis:100px}.banner-mark img{width:95px;height:100px}
+ .banner-product{min-width:290px}.banner-name{font-size:38px}.banner-motto{font-size:11px;letter-spacing:3px}
+ .banner-divider{height:85px}.aeqiro-symbol{font-size:43px}.aeqiro-name{font-size:16px}.banner-tagline{font-size:12px}
+ .banner-robot{height:210px;width:200px;top:-34px;opacity:.7}
+ .sidebar{top:150px;height:calc(100vh - 150px)}.main-content{min-height:calc(100vh - 150px)}
+ .workspace{min-height:calc(100vh - 212px)}
+}
+@media(max-width:700px){
+ .brand-banner{display:none}
+ .sidebar{top:0;height:100vh}
+ .main-content{min-height:100vh}
+ .workspace{min-height:calc(100vh - 132px)}
+ .hero-panel{min-height:390px}
+ .hero-art{inset:43% 0 0 0;opacity:.9}
+ .hero-robot{height:58%;max-width:50%;right:25%;bottom:0;object-fit:contain;filter:drop-shadow(0 0 24px rgba(0,150,255,.25))}
+ .hero-art-glow{right:30%;bottom:-40px}
+}
