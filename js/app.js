@@ -1413,9 +1413,10 @@
 
     workspace.innerHTML = `
       <div class="chat-header">
-        <div>
-          <h1>SENTRA AI</h1>
-          <p>Your intelligent workspace</p>
+        <div class="chat-header-identity">
+          <img src="assets/sentra-brain.png" alt="" aria-hidden="true">
+          <div><h1>SENTRA AI</h1>
+          <p>Your intelligent workspace</p></div>
         </div>
         <button id="newChatButton" type="button">
           + New Chat
@@ -1441,7 +1442,7 @@
           aria-label="Attach an image">📎</button>
 
         <textarea id="chatInput"
-          placeholder="Message SENTRA AI..."
+          placeholder=" "
           rows="1"></textarea>
 
         <button id="micButton" type="button"
