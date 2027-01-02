@@ -1716,7 +1716,7 @@
       <div class="sentra-image-gallery">
         <h2>Explore creations</h2>
         <img src="assets/gallery-samples.png" alt="SENTRA AI image generation examples">
-        <button id="sentraViewMoreButton" type="button" aria-label="View more creations">View More</button>
+        <span class="view-more-art" aria-label="More example creations"></span>
       </div>
 
       <div class="sentra-image-edit-panel">
