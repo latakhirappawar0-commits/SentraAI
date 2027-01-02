@@ -1697,7 +1697,7 @@
           placeholder="Example: A futuristic city at night, glowing blue lights, cinematic atmosphere..."></textarea>
 
         <div class="sentra-image-actions">
-          <button id="sentraGenerateButton" type="button">
+          <button id="sentraGenerateButton" type="button" aria-label="Generate Image">
             Generate Image
           </button>
         </div>
@@ -1710,6 +1710,12 @@
 
         <div id="sentraImageResult"
           class="sentra-image-result"></div>
+      </div>
+
+      <div class="sentra-image-gallery">
+        <h2>Explore creations</h2>
+        <img src="assets/gallery-samples.png" alt="SENTRA AI image generation examples">
+        <button id="sentraViewMoreButton" type="button" aria-label="View more creations">View More</button>
       </div>
 
       <div class="sentra-image-edit-panel">
@@ -2072,6 +2078,19 @@
 
   function initializeSentraAI() {
     loadConversations();
+
+    const homeAskForm = $("homeAskForm");
+    homeAskForm?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const prompt = $("homeAskInput")?.value.trim();
+      if (!prompt || isSending) return;
+      openPage("chat");
+      const chatInput = $("chatInput");
+      if (!chatInput) return;
+      chatInput.value = prompt;
+      $("homeAskInput").value = "";
+      sendMessage();
+    });
 
     ensureHistoryPanel();
     renderHistoryList();
