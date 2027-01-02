@@ -12,7 +12,7 @@ const OPTIONAL_FILES = [
   "./assets/button-view-more.png","./assets/ui-icons.png","./assets/wave-overlay.png",
   "./assets/icon-192.png","./assets/icon-512.png",
   "./assets/feature-card-1.png","./assets/feature-card-2.png","./assets/feature-card-3.png","./assets/feature-card-4.png",
-  "./assets/gallery-1.png","./assets/gallery-2.png","./assets/gallery-3.png","./assets/gallery-4.png","./assets/input-toolbar.png"
+"./assets/gallery-2.png","./assets/gallery-3.png","./assets/gallery-4.png","./assets/input-toolbar.png"
 ]
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
