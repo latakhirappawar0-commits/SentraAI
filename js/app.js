@@ -1720,10 +1720,10 @@
       <div class="sentra-image-gallery">
         <h2>Explore creations</h2>
         <div class="sentra-gallery-grid" aria-label="Example image creations">
-          <img src="assets/gallery-1.png" alt="Lion artwork" loading="lazy">
-          <img src="assets/gallery-2.png" alt="Neon city artwork" loading="lazy">
-          <img src="assets/gallery-3.png" alt="Mountain artwork" loading="lazy">
-          <img src="assets/gallery-4.png" alt="Fantasy tree artwork" loading="lazy">
+          <div class="sentra-gallery-sample sample-lion" role="img" aria-label="Lion artwork"></div>
+          <div class="sentra-gallery-sample sample-city" role="img" aria-label="Neon city artwork"></div>
+          <div class="sentra-gallery-sample sample-mountain" role="img" aria-label="Mountain artwork"></div>
+          <div class="sentra-gallery-sample sample-tree" role="img" aria-label="Fantasy tree artwork"></div>
         </div>
         <button class="view-more-art" type="button" aria-label="View more creations"></button>
       </div>
