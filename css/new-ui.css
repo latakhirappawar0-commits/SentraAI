@@ -117,7 +117,7 @@ img{display:block;max-width:100%}
  .sidebar{width:min(290px,84vw);transform:translateX(-105%);transition:transform .25s ease;box-shadow:15px 0 45px rgba(0,0,0,.45)}
  .sidebar.open{transform:translateX(0)}
  .sidebar-overlay{position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}
- .sidebar-overlay.active{display:block}
+ .sidebar-overlay.show{display:block}
  .brand{height:76px}.brand-logo{width:49px;height:49px}
  .top-navigation{height:58px;padding:0 15px}
  .menu-toggle{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:#0a1831;color:var(--cyan);font-size:18px}
